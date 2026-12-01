@@ -7,6 +7,7 @@ import 'package:grammarstudy/features/games/presentation/games_tab.dart';
 import 'package:grammarstudy/features/grammar/presentation/grammar_tab.dart';
 import 'package:grammarstudy/features/help/presentation/help_tab.dart';
 import 'package:grammarstudy/features/information/presentation/information_tab.dart';
+import 'package:grammarstudy/features/privacy/presentation/privacy_policy_tab.dart';
 import 'package:grammarstudy/features/sentence/presentation/sentence_tab.dart';
 import 'package:grammarstudy/features/structure/presentation/structure_tab.dart';
 
@@ -53,7 +54,7 @@ void main() {
   }
 
   group('homeTabLabels', () {
-    test('lists the six study areas in display order', () {
+    test('lists the seven areas in display order', () {
       expect(homeTabLabels, [
         'Games',
         'Grammar',
@@ -61,6 +62,7 @@ void main() {
         'Sentence',
         'Help',
         'Information',
+        'Privacy Policy',
       ]);
     });
   });
@@ -134,6 +136,13 @@ void main() {
     testWidgets('navigates back to Games after visiting another tab', (
       tester,
     ) async {
+      // Seven labels no longer fit the 800x600 default, so the tab bar scrolls
+      // and a tab can sit outside the viewport. A phone-sized surface keeps every
+      // label on screen, which is what this test is about.
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       await tester.pumpWidget(buildSubject());
 
       await tester.tap(find.text('Help'));
@@ -177,6 +186,7 @@ void main() {
       await openTab('Sentence', SentenceTab);
       await openTab('Help', HelpTab);
       await openTab('Information', InformationTab);
+      await openTab('Privacy Policy', PrivacyPolicyTab);
     });
   });
 

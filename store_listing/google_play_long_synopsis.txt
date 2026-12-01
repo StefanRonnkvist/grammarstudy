@@ -33,6 +33,8 @@ STUDY YOUR WAY
 
 SUPPORT AND PRIVACY
 
-Use Contact Us in the Information tab to send a question, correction, or suggestion. The form sends your name, return email, message, and app diagnostics, including package, app version and build, platform, layout, orientation, and submission time. Submissions loads a remote CSV and displays entries associated with this app. Sending a message and loading Submissions require an internet connection; reference and game content do not. The app includes no advertising or analytics.
+Use Contact Us in the Information tab to send a question, correction, or suggestion. The form sends your name, return email, message, and app diagnostics: package, app version and build, platform, layout, orientation, and submission time. Submissions loads a remote CSV of entries associated with this app. Both need an internet connection; reference and game content do not. The app includes no advertising or analytics.
+
+The Help tab explains the study areas, game controls, themes, and data recovery. The Privacy Policy tab states how the app handles data and the warranty it is offered with, naming the app, its package, and the running build's effective date.
 
 Grammar reference content ships with the app for offline use. Your theme and selected grammar category are saved on your device; game rounds and scores are not saved between sessions. On web, saved preferences depend on browser storage.

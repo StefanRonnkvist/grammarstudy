@@ -1,6 +1,6 @@
 # Grammar Study — Architecture & Logic Map
 
-Flutter study app: local (Hive) grammar database + 6 top-level study areas + 3 mini-games
+Flutter study app: local (Hive) grammar database + 7 top-level study areas + 3 mini-games
 + a contact/submissions module. No server state; everything is seeded from bundled assets.
 
 ---
@@ -129,7 +129,8 @@ main_app.dart
 * Body = `WebStorageNotice` (web-only, session-dismissible banner) + `HomeTabView`.
 
 `home_tabs.dart` — ordered label list; `home_tab_view.dart` — matching widget list
-(order must stay in sync).
+(order must stay in sync). The last two, Help and Information, are guidance and
+support; Privacy Policy is a legal page rendered from `app/app_metadata.dart`.
 
 ---
 
@@ -198,6 +199,13 @@ and the copy:
 ### 7.4 help/ — static documentation sections (`_buildSection`).
 
 ### 7.5 information/ — static page + `package_info_plus` (version/platform), disposed in `dispose()`.
+
+### 7.5b privacy/ — static legal page
+* `presentation/privacy_policy_tab.dart` — `PrivacyPolicyTab`: the policy body,
+  the warranty disclaimer and the source link. It takes the app name and package
+  as constructor parameters (defaults come from `app/app_metadata.dart`, so the
+  feature never imports `app/`) and can build its own `Scaffold` for a pushed
+  route, or embed with `usePageScaffold: false` under the home tab bar.
 
 ### 7.6 contact/ — the only network module
 * `domain/contact_rules.dart` — validation (name ≥2, question ≥5, email regex),

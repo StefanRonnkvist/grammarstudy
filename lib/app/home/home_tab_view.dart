@@ -4,6 +4,7 @@ import '../../features/games/presentation/games_tab.dart';
 import '../../features/grammar/presentation/grammar_tab.dart';
 import '../../features/help/presentation/help_tab.dart';
 import '../../features/information/presentation/information_tab.dart';
+import '../../features/privacy/presentation/privacy_policy_tab.dart';
 import '../../features/sentence/presentation/sentence_tab.dart';
 import '../../features/structure/presentation/structure_tab.dart';
 
@@ -21,6 +22,7 @@ class HomeTabView extends StatelessWidget {
         SentenceTab(),
         HelpTab(),
         InformationTab(),
+        PrivacyPolicyTab(usePageScaffold: false, showHeading: false),
       ],
     );
   }

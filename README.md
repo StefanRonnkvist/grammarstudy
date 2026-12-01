@@ -1,5 +1,7 @@
 # Grammar Study
 
+Current version: **1.0.69+71** (the `version` field of `pubspec.yaml`).
+
 Grammar Study is a Flutter grammar reference and practice app. It combines categorized vocabulary, definitions, tagged sentence structures, plain examples, and three interactive games. Study content ships with the app, so reference and game features work without a continuous internet connection.
 
 ## Features
@@ -13,6 +15,7 @@ Grammar Study is a Flutter grammar reference and practice app. It combines categ
 - **Sentence tab** - Search the same sentence collection without grammar tags.
 - **Help tab** - Read guidance for navigation, game controls, themes, data recovery, and offline/privacy behaviour.
 - **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions shows remote entries associated with this app.
+- **Privacy Policy tab** - Read the app's privacy policy and warranty disclaimer, with the app name, package, and the effective date of the running build.
 - **Theme support** - System, light, and dark modes saved locally.
 - **Database diagnostics** - Inspect loaded grammar, sentence, and definition counts and restore the bundled database.
 - **Local study data** - Study content is bundled. Native builds restore from a bundled Hive database when possible; all platforms can rebuild from bundled exports.
@@ -25,9 +28,6 @@ Flutter runner projects are configured for Android, iOS, web, Windows, Linux, an
 ## Package
 
 `com.stefanronnkvist.paid.grammarstudy`
-
-## Version
-`1.0.61+63` (from `pubspec.yaml`)
 
 ## Getting Started
 
@@ -95,6 +95,7 @@ lib/
     sentence/               Plain sentence reference
     help/                   In-app guidance
     information/            Contact and submissions grouping
+    privacy/                Privacy policy and warranty tab
     contact/                Support form, submissions list, and CSV parsing
 ```
 
@@ -119,6 +120,8 @@ flutter test
 | `test/features/games/slide/` | Board generation, alignment evaluation, drag and snap behaviour |
 | `test/features/games/drag/` | Sentence tokenizing, round building, drop matching |
 | `test/features/contact/` | Submissions CSV parsing, package filtering, contact form validation and URL rules |
+| `test/features/information/` | Contact and submissions grouping |
+| `test/features/privacy/` | Privacy policy tab, standalone and embedded |
 | `test/app/home_screen_test.dart` | Tab routing, theme menu, database diagnostics, tab panes |
 
 Widget tests that render data-driven tabs use `test/helpers/test_database.dart`,

@@ -10,7 +10,7 @@ class HelpTab extends StatelessWidget {
       (
         title: 'Getting Started',
         body:
-            'The six top-level tabs are Games, Grammar, Structure, Sentence, Help, and Information. Start in Grammar: choose a category, review its definition and values, then open a value to see matching sentences. Switch examples between plain and tagged forms, then practise in Games. Study content is bundled with the app for offline use.',
+            'The seven top-level tabs are Games, Grammar, Structure, Sentence, Help, Information, and Privacy Policy. Start in Grammar: choose a category, review its definition and values, then open a value to see matching sentences. Switch examples between plain and tagged forms, then practise in Games. Study content is bundled with the app for offline use.',
       ),
       (
         title: 'Games Tab',
@@ -34,6 +34,11 @@ class HelpTab extends StatelessWidget {
         title: 'Information: Contact Us And Submissions',
         body:
             'Contact Us lets you send a question, correction, or suggestion. The form sends your name, return email, and message along with app diagnostics: package name, app version and build, platform, layout, orientation, and submission time. Submissions loads a remote CSV and shows entries associated with this app. Both features need an internet connection; grammar reference and games use bundled data.',
+      ),
+      (
+        title: 'Privacy Policy',
+        body:
+            'The Privacy Policy tab states how the app handles data and the warranty it is offered with. It names the app, its package, and the effective date of the running build. Study content, the chosen theme, and the last Grammar category stay on your device; nothing is collected from you unless you use Contact Us, and that information is used only to reply and to maintain the app.',
       ),
       (
         title: 'Theme And Preferences',

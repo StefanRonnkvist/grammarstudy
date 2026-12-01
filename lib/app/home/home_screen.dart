@@ -6,7 +6,7 @@ import 'home_tab_view.dart';
 import 'home_tabs.dart';
 import 'web_storage_notice.dart';
 
-/// Hosts the six primary areas and application-wide utility actions.
+/// Hosts the seven primary areas and application-wide utility actions.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
