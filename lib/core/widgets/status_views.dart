@@ -129,27 +129,3 @@ class NumberedListTile extends StatelessWidget {
     );
   }
 }
-
-/// Renders a numbered row whose title is a rich span, such as highlighted text.
-class RichNumberedListTile extends StatelessWidget {
-  const RichNumberedListTile({
-    super.key,
-    required this.number,
-    required this.title,
-    this.onTap,
-  });
-
-  final String number;
-  final InlineSpan title;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      dense: true,
-      onTap: onTap,
-      leading: CircleAvatar(radius: 14, child: Text(number)),
-      title: Text.rich(title),
-    );
-  }
-}

@@ -2,8 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_metadata.dart';
 
-/// Legal tab showing the privacy policy adapted from
-/// https://privacy.stefanronnkvist.com/ for this app.
+/// One titled section of the policy.
+class PrivacySection {
+  const PrivacySection({required this.title, required this.body});
+
+  final String title;
+  final String body;
+}
+
+/// Legal tab showing the privacy policy published for the app family at
+/// https://privacy.stefanronnkvist.com/, specialized to this app.
+///
+/// The section order, headings and wording follow the hosted policy; only the
+/// wording that named "the website" is restated for the app, and the project
+/// list of the hosted page is replaced by the single entry for this build.
 class PrivacyPolicyTab extends StatelessWidget {
   const PrivacyPolicyTab({
     super.key,
@@ -31,6 +43,61 @@ class PrivacyPolicyTab extends StatelessWidget {
   final String appName;
   final String packageName;
 
+  /// The policy sections, in the order the hosted policy presents them.
+  static List<PrivacySection> sectionsFor(String appName, String packageName) =>
+      [
+        const PrivacySection(
+          title: 'Information Collection',
+          body:
+              'This app may collect information that you provide directly, '
+              'such as your name, email address, and the contents of messages '
+              'you send through the Contact Us form.',
+        ),
+        const PrivacySection(
+          title: 'Data Storage',
+          body:
+              'Study content, the theme you choose, the Grammar category last '
+              'opened, and game progress are stored locally on your device. '
+              'Nothing you study or choose is uploaded to a server or any '
+              'cloud service.',
+        ),
+        PrivacySection(
+          title: 'How Information Is Used',
+          body:
+              'Information you provide is used to respond to inquiries, '
+              'maintain $appName, and improve its content and functionality.',
+        ),
+        const PrivacySection(
+          title: 'Information Sharing',
+          body:
+              'Personal information is not sold or rented. It may be disclosed '
+              'when required by law or when necessary to protect the app and '
+              'its users.',
+        ),
+        const PrivacySection(
+          title: 'Third-Party Services',
+          body:
+              'The app includes no advertising or analytics services. The only '
+              'third-party service involved is the contact service that '
+              'delivers a message you send through Contact Us, and it receives '
+              'nothing unless you submit that form.',
+        ),
+        PrivacySection(title: 'App', body: 'Package: $packageName'),
+        PrivacySection(
+          title: 'Warranty Disclaimer',
+          body:
+              '$appName and its content are provided as is, without warranties '
+              'of any kind. Availability, accuracy, and fitness for a '
+              'particular purpose are not guaranteed.',
+        ),
+        const PrivacySection(
+          title: 'Policy Changes',
+          body:
+              'This policy may be updated periodically. Any changes will be '
+              'shown in this tab with a revised effective date.',
+        ),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -41,7 +108,11 @@ class PrivacyPolicyTab extends StatelessWidget {
     final bodyColor = isDark
         ? const Color(0xFFCAC4D0)
         : const Color(0xFF49454F);
+    final metaColor = isDark
+        ? const Color(0xFF938F99)
+        : const Color(0xFF79747E);
     final effectiveDate = this.effectiveDate ?? resolveBuildDate();
+    final sections = sectionsFor(appName, packageName);
 
     final body = SingleChildScrollView(
       key: const ValueKey('privacy-policy-panel'),
@@ -60,72 +131,24 @@ class PrivacyPolicyTab extends StatelessWidget {
             const SizedBox(height: 8),
           ],
           Text(
-            'App: $appName\nPackage: $packageName\n'
             'Effective Date: $effectiveDate',
-            style: theme.textTheme.bodyMedium?.copyWith(color: bodyColor),
+            style: theme.textTheme.bodyMedium?.copyWith(color: metaColor),
           ),
           const SizedBox(height: 24),
-          _section(
-            'Information Collection',
-            '$appName does not require an account and does not collect '
-                'personal information on its own. The grammar categories, '
-                'definitions and sentences you study, the theme you choose and '
-                'the Grammar category last opened are stored locally on your '
-                'device only. If you contact the developer through the in-app '
-                'Contact Us form or the related website, you may provide '
-                'information such as your name, email address, and the contents '
-                'of your message.',
-            theme,
-            headingColor,
-            bodyColor,
-          ),
-          _section(
-            'How Information Is Used',
-            'Information you provide is used to respond to inquiries, maintain '
-                '$appName, and improve its content and functionality.',
-            theme,
-            headingColor,
-            bodyColor,
-          ),
-          _section(
-            'Information Sharing',
-            'Personal information is not sold or rented. It may be disclosed '
-                'when required by law or when necessary to protect the app and '
-                'its users.',
-            theme,
-            headingColor,
-            bodyColor,
-          ),
-          _section(
-            'Third-Party Services',
-            '$appName may link to or use third-party services, including the '
-                'contact service that delivers a message you send. Their privacy '
-                'practices are governed by their own policies.',
-            theme,
-            headingColor,
-            bodyColor,
-          ),
-          _section(
-            'Warranty Disclaimer',
-            '$appName and its content are provided as is, without warranties '
-                'of any kind. Availability, accuracy, and fitness for a '
-                'particular purpose are not guaranteed.',
-            theme,
-            headingColor,
-            bodyColor,
-          ),
-          _section(
-            'Policy Changes',
-            'This policy may be updated periodically. Any changes will be '
-                'shown in this tab with a revised effective date.',
-            theme,
-            headingColor,
-            bodyColor,
-          ),
+          for (var i = 0; i < sections.length; i++) ...[
+            _SectionRow(
+              number: i + 1,
+              section: sections[i],
+              theme: theme,
+              headingColor: headingColor,
+              bodyColor: bodyColor,
+            ),
+            if (i != sections.length - 1) const Divider(height: 24),
+          ],
           const SizedBox(height: 24),
           Text(
             'Source: https://privacy.stefanronnkvist.com/',
-            style: theme.textTheme.bodySmall?.copyWith(color: bodyColor),
+            style: theme.textTheme.bodySmall?.copyWith(color: metaColor),
           ),
         ],
       ),
@@ -141,33 +164,51 @@ class PrivacyPolicyTab extends StatelessWidget {
       body: body,
     );
   }
+}
 
-  Widget _section(
-    String title,
-    String body,
-    ThemeData theme,
-    Color headingColor,
-    Color bodyColor,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: headingColor,
-              fontWeight: FontWeight.w600,
-            ),
+/// Renders one numbered policy heading and its explanatory text.
+class _SectionRow extends StatelessWidget {
+  const _SectionRow({
+    required this.number,
+    required this.section,
+    required this.theme,
+    required this.headingColor,
+    required this.bodyColor,
+  });
+
+  final int number;
+  final PrivacySection section;
+  final ThemeData theme;
+  final Color headingColor;
+  final Color bodyColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final headingStyle = theme.textTheme.titleMedium?.copyWith(
+      color: headingColor,
+      fontWeight: FontWeight.w600,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 28, child: Text('$number.', style: headingStyle)),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(section.title, style: headingStyle),
+              const SizedBox(height: 4),
+              Text(
+                section.body,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: bodyColor,
+                  height: 1.5,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            body,
-            style: theme.textTheme.bodyMedium?.copyWith(color: bodyColor),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

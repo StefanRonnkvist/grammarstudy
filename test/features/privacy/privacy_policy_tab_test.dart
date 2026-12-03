@@ -26,7 +26,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Information Collection'), findsOneWidget);
+    expect(find.text('Data Storage'), findsOneWidget);
+    expect(find.text('Third-Party Services'), findsOneWidget);
     expect(find.text('Warranty Disclaimer'), findsOneWidget);
+    expect(find.text('1.'), findsOneWidget);
+    expect(
+      find.text('Package: $appPackageName'),
+      findsOneWidget,
+      reason: 'the project entry names only this build',
+    );
     expect(
       find.textContaining('https://privacy.stefanronnkvist.com/'),
       findsOneWidget,
@@ -56,6 +64,34 @@ void main() {
     );
     expect(find.text('Policy Changes'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('sections mirror the hosted policy order and name the build', () {
+    final sections = PrivacyPolicyTab.sectionsFor(
+      appDisplayName,
+      appPackageName,
+    );
+    expect(
+      sections.map((section) => section.title).toList(),
+      [
+        'Information Collection',
+        'Data Storage',
+        'How Information Is Used',
+        'Information Sharing',
+        'Third-Party Services',
+        'App',
+        'Warranty Disclaimer',
+        'Policy Changes',
+      ],
+    );
+    expect(
+      sections.every((section) => section.body.isNotEmpty),
+      isTrue,
+    );
+    expect(
+      sections.firstWhere((section) => section.title == 'App').body,
+      'Package: $appPackageName',
+    );
   });
 
   test('the effective date is derived from the build when not overridden', () {

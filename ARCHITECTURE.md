@@ -143,7 +143,7 @@ support; Privacy Policy is a legal page rendered from `app/app_metadata.dart`.
 | search | `search_filter.dart` | `filterAndSortItems` — case-insensitive contains + stable sort |
 | text | `text_utils.dart` | whitespace/case normalisation, `buildWordPattern`, `containsWholeWord`, `findSentenceForWord`, `stripGrammarTags` |
 | widgets | `searchable_collection_view.dart` | reusable async-list + search scaffold (loading / error+retry / empty / no-matches) |
-| widgets | `status_views.dart` | `LoadingView`, `ErrorRetryView`, `EmptyStateView`, `SearchField`, `NumberedListTile`, `RichNumberedListTile` |
+| widgets | `status_views.dart` | `LoadingView`, `ErrorRetryView`, `EmptyStateView`, `SearchField`, `NumberedListTile` |
 | widgets | `dialog_views.dart` | `showWordTypeDefinitionDialog`, `showMessageDialog` |
 
 Grammar-tag conventions used app-wide (see `text_utils.dart`):
@@ -163,8 +163,9 @@ Each slice: `domain/` (pure Dart, no Flutter) + `presentation/` (widgets).
   * `crossword_models.dart` — 13×13 grid, target 6 words, 40 generation attempts;
     `CrosswordCandidate`, `CrosswordPlacedWord` (`directionLabel`), `CrosswordPuzzle` (`wordById`).
   * `crossword_generator.dart` — `buildCrosswordCandidates` → shuffle → `_buildPuzzle`:
-    `canPlaceWord` (bounds + adjacency + per-direction letter match), `countIntersections`
-    (prefer ≥2 crossings for a connected grid), `placeWord`, `cellKey`/`parseCellKey`.
+    `canPlaceWord` (bounds + adjacency + per-direction letter match, at most one
+    crossing per placement), `countIntersections` (scores candidate placements to
+    prefer the most-connected grid), `placeWord`, `cellKey`/`parseCellKey`.
     Returns `null` on failure → regenerate.
   * `crossword_navigation.dart` — cell traversal: `nextCellInWord`,
     `nextFilledCellRowMajor`, `nextCellKeyAfterEntry`; clue numbering
