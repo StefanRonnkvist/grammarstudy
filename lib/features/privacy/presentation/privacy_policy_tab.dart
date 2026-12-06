@@ -15,6 +15,7 @@ class PrivacyPolicyTab extends StatelessWidget {
     this.effectiveDate,
     this.appName,
     this.packageName,
+    this.versionNumber,
     this.client,
   });
 
@@ -34,6 +35,9 @@ class PrivacyPolicyTab extends StatelessWidget {
   /// Package name the policy is printed for.
   final String? packageName;
 
+  /// Version number the policy is printed for.
+  final String? versionNumber;
+
   /// Optional HTTP client for tests or custom transport.
   final http.Client? client;
 
@@ -50,6 +54,9 @@ class PrivacyPolicyTab extends StatelessWidget {
     }
     if (packageName != null && packageName!.isNotEmpty) {
       PrivacyKit.appPackageName = packageName!;
+    }
+    if (versionNumber != null && versionNumber!.isNotEmpty) {
+      PrivacyKit.versionNumber = versionNumber!;
     }
     if (effectiveDate != null && effectiveDate!.isNotEmpty) {
       PrivacyKit.privacyPolicyEffectiveDate = effectiveDate!;

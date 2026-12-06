@@ -19,6 +19,7 @@
 //     --dart-define=APP_NAME=My App
 //     --dart-define=PACKAGE_NAME=com.example.myapp
 //     --dart-define=DEVELOPER=Your Name
+//     --dart-define=VERSION_NUMBER=1.0.0
 //
 // TO PORT
 //   1. Copy this file into the target app's lib/ folder.
@@ -54,6 +55,9 @@ const defaultAppDisplayName = 'Grammar Study';
 /// Default full package name for this app.
 const defaultAppPackageName = 'com.stefanronnkvist.paid.grammarstudy';
 
+/// Default version number for this app.
+const defaultVersionNumber = '1.0.72';
+
 /// Checks whether [name] is a full reverse-DNS package name (e.g.
 /// `com.stefanronnkvist.paid.grammarstudy`). A short name without dots (such
 /// as `grammarstudy`) or a placeholder template prefix (`com.example`) is
@@ -80,6 +84,9 @@ const _envDeveloper = String.fromEnvironment('DEVELOPER');
 const _envAppName = String.fromEnvironment('APP_NAME');
 const _envPackageName = String.fromEnvironment('PACKAGE_NAME');
 const _envBuildDate = String.fromEnvironment('BUILD_DATE');
+const _envVersionNumber = String.fromEnvironment('VERSION_NUMBER');
+const _envVersion = String.fromEnvironment('VERSION');
+const _envAppVersion = String.fromEnvironment('APP_VERSION');
 
 /// The policy effective date supplied at build time via
 /// `--dart-define=BUILD_DATE=MM/DD/YYYY`.
@@ -89,6 +96,9 @@ String _appDeveloper = _envDeveloper;
 String _appDisplayName = _envAppName;
 String _appPackageName = _envPackageName;
 String _privacyPolicyEffectiveDate = _envBuildDate;
+String _versionNumber = _envVersionNumber.isNotEmpty
+    ? _envVersionNumber
+    : (_envVersion.isNotEmpty ? _envVersion : _envAppVersion);
 bool _privacyVariablesCaptured = false;
 
 /// Formats [dt] as MM/DD/YYYY to match the build and CSV date format.
@@ -150,6 +160,23 @@ set appDeveloper(String value) {
   _appDeveloper = value;
 }
 
+/// The version number of this app (e.g. `1.0.72`).
+String get versionNumber {
+  if (_versionNumber.isNotEmpty) return _versionNumber;
+  final env = _envVersionNumber.isNotEmpty
+      ? _envVersionNumber
+      : (_envVersion.isNotEmpty ? _envVersion : _envAppVersion);
+  return env.isNotEmpty ? env : defaultVersionNumber;
+}
+
+set versionNumber(String value) {
+  _versionNumber = value;
+}
+
+/// Alias for [versionNumber].
+String get appVersion => versionNumber;
+set appVersion(String value) => versionNumber = value;
+
 /// The date this build was produced, shared with the policy's effective date.
 String get appBuildDate => privacyPolicyEffectiveDate;
 
@@ -189,6 +216,19 @@ Future<void> captureBootVariables({
     } else {
       _appPackageName = defaultAppPackageName;
     }
+
+    final envVersion = _envVersionNumber.isNotEmpty
+        ? _envVersionNumber
+        : (_envVersion.isNotEmpty ? _envVersion : _envAppVersion);
+    if (envVersion.isNotEmpty) {
+      _versionNumber = envVersion;
+    } else if (_versionNumber.isNotEmpty) {
+      // Keep manually configured value.
+    } else if (info.version.trim().isNotEmpty) {
+      _versionNumber = info.version.trim();
+    } else {
+      _versionNumber = defaultVersionNumber;
+    }
   } catch (_) {
     if (_envAppName.isNotEmpty) {
       _appDisplayName = _envAppName;
@@ -200,6 +240,15 @@ Future<void> captureBootVariables({
       _appPackageName = resolveFullPackageName(_envPackageName);
     } else if (_appPackageName.isEmpty) {
       _appPackageName = defaultAppPackageName;
+    }
+
+    final envVersion = _envVersionNumber.isNotEmpty
+        ? _envVersionNumber
+        : (_envVersion.isNotEmpty ? _envVersion : _envAppVersion);
+    if (envVersion.isNotEmpty) {
+      _versionNumber = envVersion;
+    } else if (_versionNumber.isEmpty) {
+      _versionNumber = defaultVersionNumber;
     }
   }
 
@@ -226,6 +275,9 @@ void resetPrivacyVariablesForTesting() {
   _appDeveloper = _envDeveloper;
   _appDisplayName = _envAppName;
   _appPackageName = _envPackageName;
+  _versionNumber = _envVersionNumber.isNotEmpty
+      ? _envVersionNumber
+      : (_envVersion.isNotEmpty ? _envVersion : _envAppVersion);
   _privacyPolicyEffectiveDate = _envBuildDate;
 }
 
@@ -239,8 +291,8 @@ const appDataEndpoint = 'https://stefanronnkvist.com/appdata.php';
 /// Sends this build's app data to [appDataEndpoint].
 ///
 /// The field names are the ones `appdata.php` accepts (`developer`, `appName`,
-/// `packageName`, `buildDate`); it rejects the request when the first three are
-/// missing. Reporting is best-effort: a failure (offline, server down, web CORS)
+/// `packageName`, `buildDate`, `versionNumber`); it rejects the request when the
+/// first three are missing. Reporting is best-effort: a failure (offline, server down, web CORS)
 /// must never block the app, so errors are swallowed and reported only through
 /// the returned bool.
 Future<bool> postAppData({http.Client? client}) async {
@@ -250,6 +302,8 @@ Future<bool> postAppData({http.Client? client}) async {
     'appName': appDisplayName,
     'packageName': appPackageName,
     'buildDate': privacyPolicyEffectiveDate,
+    'versionNumber': versionNumber,
+    'version': versionNumber,
   };
 
   final httpClient = client ?? http.Client();
@@ -281,12 +335,14 @@ class ProjectEntry {
     required this.appName,
     required this.packageName,
     required this.buildDate,
+    this.versionNumber = '',
   });
 
   final String developer;
   final String appName;
   final String packageName;
   final String buildDate;
+  final String versionNumber;
 
   /// The `label: value` pairs shown in a project card, in display order.
   List<({String label, String value})> get fields => [
@@ -294,6 +350,7 @@ class ProjectEntry {
     (label: 'App Name', value: appName),
     (label: 'Package Name', value: packageName),
     (label: 'Build Date', value: buildDate),
+    if (versionNumber.isNotEmpty) (label: 'Version Number', value: versionNumber),
   ];
 }
 
@@ -335,6 +392,7 @@ Future<ProjectEntry> fetchCurrentAppData({http.Client? client}) async {
         appName: appDisplayName,
         packageName: appPackageName,
         buildDate: privacyPolicyEffectiveDate,
+        versionNumber: versionNumber,
       ),
     );
   } catch (_) {
@@ -343,6 +401,7 @@ Future<ProjectEntry> fetchCurrentAppData({http.Client? client}) async {
       appName: appDisplayName,
       packageName: appPackageName,
       buildDate: privacyPolicyEffectiveDate,
+      versionNumber: versionNumber,
     );
   }
 }
@@ -368,9 +427,10 @@ List<ProjectEntry> parseProjectsCsv(List<int> bytes) {
   final appNameAt = column('app_name', 1);
   final packageAt = column('package_name', 2);
   final buildDateAt = column('build_date', 3);
+  final versionAt = column('version_number', column('version', -1));
 
   String cell(List<String> row, int index) =>
-      index < row.length ? row[index].trim() : '';
+      index >= 0 && index < row.length ? row[index].trim() : '';
 
   return [
     for (final row in rows.skip(1))
@@ -379,6 +439,7 @@ List<ProjectEntry> parseProjectsCsv(List<int> bytes) {
         appName: cell(row, appNameAt),
         packageName: cell(row, packageAt),
         buildDate: cell(row, buildDateAt),
+        versionNumber: cell(row, versionAt),
       ),
   ];
 }
@@ -887,6 +948,20 @@ abstract final class PrivacyKit {
       _privacyPolicyEffectiveDate = value;
 
   static String get appBuildDate => privacyPolicyEffectiveDate;
+
+  static String get versionNumber => _versionNumber.isNotEmpty
+      ? _versionNumber
+      : (_envVersionNumber.isNotEmpty
+          ? _envVersionNumber
+          : (_envVersion.isNotEmpty
+              ? _envVersion
+              : (_envAppVersion.isNotEmpty
+                  ? _envAppVersion
+                  : defaultVersionNumber)));
+  static set versionNumber(String value) => _versionNumber = value;
+
+  static String get appVersion => versionNumber;
+  static set appVersion(String value) => versionNumber = value;
 
   /// Posts this build's app data. Call from `main()` before `runApp`; the
   /// returned future is intentionally not awaited so startup never waits on it.

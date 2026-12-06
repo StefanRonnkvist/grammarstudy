@@ -103,8 +103,38 @@ void main() {
     expect(PrivacyKit.appDeveloper, 'Stefan Ronnkvist');
     expect(PrivacyKit.appDisplayName, appDisplayName);
     expect(PrivacyKit.appPackageName, appPackageName);
+    expect(PrivacyKit.versionNumber, isNotEmpty);
     expect(PrivacyKit.policyTab(), isA<Widget>());
     expect(PrivacyKit.screen(), isA<Widget>());
+  });
+
+  test('PrivacyKit captures version number from package info', () async {
+    await PrivacyKit.captureBootVariables();
+    expect(PrivacyKit.versionNumber, '1.0.0');
+
+    PrivacyKit.versionNumber = '2.3.4';
+    expect(PrivacyKit.versionNumber, '2.3.4');
+    expect(PrivacyKit.appVersion, '2.3.4');
+  });
+
+  test('postAppData includes versionNumber and other variables in payload', () async {
+    Map<String, String>? sentPayload;
+    final client = MockClient((request) async {
+      sentPayload = request.bodyFields;
+      return http.Response('OK', 200);
+    });
+
+    PrivacyKit.versionNumber = '1.2.3';
+    final success = await PrivacyKit.reportAppData(client: client);
+
+    expect(success, isTrue);
+    expect(sentPayload, isNotNull);
+    expect(sentPayload!['developer'], PrivacyKit.appDeveloper);
+    expect(sentPayload!['appName'], PrivacyKit.appDisplayName);
+    expect(sentPayload!['packageName'], PrivacyKit.appPackageName);
+    expect(sentPayload!['buildDate'], PrivacyKit.privacyPolicyEffectiveDate);
+    expect(sentPayload!['versionNumber'], '1.2.3');
+    expect(sentPayload!['version'], '1.2.3');
   });
 
   test('the effective date is derived from the build when not overridden', () {
