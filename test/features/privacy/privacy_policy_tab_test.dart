@@ -1,11 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grammarstudy/app/app_metadata.dart';
 import 'package:grammarstudy/features/privacy/presentation/privacy_policy_tab.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// The Privacy Policy tab, standalone and embedded in the tab bar.
 void main() {
   setUp(() {
+    PackageInfo.setMockInitialValues(
+      appName: 'Grammar Study',
+      packageName: 'com.stefanronnkvist.paid.grammarstudy',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
     resetPrivacyVariablesForTesting();
   });
 
@@ -16,19 +26,33 @@ void main() {
   testWidgets('standalone tab carries its own scaffold and title', (
     tester,
   ) async {
+    final client = MockClient((request) async {
+      return http.Response(
+        'developer,app_name,package_name,build_date\n'
+        'Stefan Ronnkvist,Grammar Study,com.stefanronnkvist.paid.grammarstudy,01/01/2030\n',
+        200,
+      );
+    });
+
     await tester.pumpWidget(
-      const MaterialApp(home: PrivacyPolicyTab(effectiveDate: '01/01/2030')),
+      MaterialApp(
+        home: PrivacyPolicyTab(
+          client: client,
+          effectiveDate: '01/01/2030',
+        ),
+      ),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
 
     expect(find.byType(AppBar), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
     expect(find.text('Privacy Policy and Warranty'), findsOneWidget);
-    expect(find.textContaining('Developer: Stefan Ronnkvist'), findsOneWidget);
-    expect(find.textContaining('App Name: $appDisplayName'), findsOneWidget);
-    expect(find.textContaining('Package Name: $appPackageName'), findsOneWidget);
+    expect(find.textContaining('Developer: Stefan Ronnkvist'), findsNWidgets(2));
+    expect(find.textContaining('App Name: $appDisplayName'), findsNWidgets(2));
+    expect(find.textContaining('Package Name: $appPackageName'), findsNWidgets(2));
     expect(find.textContaining('Effective Date: 01/01/2030'), findsOneWidget);
+    expect(find.textContaining('Build Date: 01/01/2030'), findsOneWidget);
     expect(find.text('Information Collection'), findsOneWidget);
     expect(find.text('Data Storage'), findsOneWidget);
     expect(find.text('How Information Is Used'), findsOneWidget);
