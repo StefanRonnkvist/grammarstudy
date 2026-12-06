@@ -302,6 +302,7 @@ Future<bool> postAppData({http.Client? client}) async {
     'appName': appDisplayName,
     'packageName': appPackageName,
     'buildDate': privacyPolicyEffectiveDate,
+    'VERSION_NUMBER': versionNumber,
     'versionNumber': versionNumber,
     'version': versionNumber,
   };
@@ -349,8 +350,9 @@ class ProjectEntry {
     (label: 'Developer', value: developer),
     (label: 'App Name', value: appName),
     (label: 'Package Name', value: packageName),
+    if (versionNumber.isNotEmpty)
+      (label: 'Version Number', value: versionNumber),
     (label: 'Build Date', value: buildDate),
-    if (versionNumber.isNotEmpty) (label: 'Version Number', value: versionNumber),
   ];
 }
 
@@ -361,9 +363,16 @@ class ProjectEntry {
 Future<List<ProjectEntry>> fetchProjects({http.Client? client}) async {
   final httpClient = client ?? http.Client();
   try {
-    final response = await httpClient
+    var response = await httpClient
         .get(Uri.parse(projectsCsvUrl))
         .timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 404) {
+      await postAppData(client: httpClient);
+      response = await httpClient
+          .get(Uri.parse(projectsCsvUrl))
+          .timeout(const Duration(seconds: 15));
+    }
 
     if (response.statusCode != 200) {
       throw Exception('appdata.csv returned HTTP ${response.statusCode}');
@@ -380,20 +389,40 @@ Future<List<ProjectEntry>> fetchProjects({http.Client? client}) async {
 /// Retrieves this installation's app-data row by its platform package name.
 Future<ProjectEntry> fetchCurrentAppData({http.Client? client}) async {
   await captureBootVariables();
-  final pkg = appPackageName.isNotEmpty
-      ? appPackageName
-      : (await PackageInfo.fromPlatform()).packageName;
+  final pkg = resolveFullPackageName(
+    appPackageName.isNotEmpty
+        ? appPackageName
+        : (await PackageInfo.fromPlatform()).packageName,
+  );
   try {
     final projects = await fetchProjects(client: client);
+    final normalizedPkg = pkg.trim().toLowerCase();
+    final normalizedApp = appDisplayName.trim().toLowerCase();
     return projects.firstWhere(
-      (project) => project.packageName == pkg,
-      orElse: () => ProjectEntry(
-        developer: appDeveloper,
-        appName: appDisplayName,
-        packageName: appPackageName,
-        buildDate: privacyPolicyEffectiveDate,
-        versionNumber: versionNumber,
-      ),
+      (project) {
+        final pPkg = project.packageName.trim().toLowerCase();
+        final pApp = project.appName.trim().toLowerCase();
+        return pPkg == normalizedPkg ||
+            pApp == normalizedApp ||
+            (pPkg.isNotEmpty &&
+                normalizedPkg.isNotEmpty &&
+                pPkg.split('.').last == normalizedPkg.split('.').last);
+      },
+      orElse: () {
+        if (projects.isNotEmpty) {
+          for (final p in projects) {
+            if (p.appName.trim().toLowerCase() == normalizedApp) return p;
+          }
+          return projects.first;
+        }
+        return ProjectEntry(
+          developer: appDeveloper,
+          appName: appDisplayName,
+          packageName: appPackageName,
+          buildDate: privacyPolicyEffectiveDate,
+          versionNumber: versionNumber,
+        );
+      },
     );
   } catch (_) {
     return ProjectEntry(
@@ -666,6 +695,12 @@ class _CurrentAppMetadataState extends State<_CurrentAppMetadata> {
             _PolicyMetaLine(label: 'Developer', value: app.developer),
             _PolicyMetaLine(label: 'App Name', value: app.appName),
             _PolicyMetaLine(label: 'Package Name', value: app.packageName),
+            _PolicyMetaLine(
+              label: 'Version Number',
+              value: app.versionNumber.isNotEmpty
+                  ? app.versionNumber
+                  : versionNumber,
+            ),
             _PolicyMetaLine(label: 'Effective Date', value: app.buildDate),
           ],
         );

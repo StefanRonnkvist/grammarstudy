@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grammarstudy/app/app_metadata.dart';
 import 'package:grammarstudy/features/privacy/presentation/privacy_policy_tab.dart';
@@ -28,8 +29,8 @@ void main() {
   ) async {
     final client = MockClient((request) async {
       return http.Response(
-        'developer,app_name,package_name,build_date\n'
-        'Stefan Ronnkvist,Grammar Study,com.stefanronnkvist.paid.grammarstudy,01/01/2030\n',
+        'developer,app_name,package_name,version_number,build_date\n'
+        'Stefan Ronnkvist,Grammar Study,com.stefanronnkvist.paid.grammarstudy,1.0.72,01/01/2030\n',
         200,
       );
     });
@@ -51,6 +52,7 @@ void main() {
     expect(find.textContaining('Developer: Stefan Ronnkvist'), findsNWidgets(2));
     expect(find.textContaining('App Name: $appDisplayName'), findsNWidgets(2));
     expect(find.textContaining('Package Name: $appPackageName'), findsNWidgets(2));
+    expect(find.textContaining('Version Number: 1.0.72'), findsNWidgets(2));
     expect(find.textContaining('Effective Date: 01/01/2030'), findsOneWidget);
     expect(find.textContaining('Build Date: 01/01/2030'), findsOneWidget);
     expect(find.text('Information Collection'), findsOneWidget);
@@ -133,8 +135,57 @@ void main() {
     expect(sentPayload!['appName'], PrivacyKit.appDisplayName);
     expect(sentPayload!['packageName'], PrivacyKit.appPackageName);
     expect(sentPayload!['buildDate'], PrivacyKit.privacyPolicyEffectiveDate);
+    expect(sentPayload!['VERSION_NUMBER'], '1.2.3');
     expect(sentPayload!['versionNumber'], '1.2.3');
     expect(sentPayload!['version'], '1.2.3');
+  });
+
+  test('parseProjectsCsv extracts all values from appdata.csv format', () {
+    const csv = 'developer,app_name,package_name,version_number,build_date\n'
+        '"Stefan Ronnkvist","Grammar Study",com.stefanronnkvist.paid.grammarstudy,1.0.72,12/06/2026\n';
+    final projects = parseProjectsCsv(utf8.encode(csv));
+
+    expect(projects, hasLength(1));
+    final p = projects.first;
+    expect(p.developer, 'Stefan Ronnkvist');
+    expect(p.appName, 'Grammar Study');
+    expect(p.packageName, 'com.stefanronnkvist.paid.grammarstudy');
+    expect(p.versionNumber, '1.0.72');
+    expect(p.buildDate, '12/06/2026');
+
+    final labels = p.fields.map((f) => f.label).toList();
+    final values = p.fields.map((f) => f.value).toList();
+    expect(labels, [
+      'Developer',
+      'App Name',
+      'Package Name',
+      'Version Number',
+      'Build Date',
+    ]);
+    expect(values, [
+      'Stefan Ronnkvist',
+      'Grammar Study',
+      'com.stefanronnkvist.paid.grammarstudy',
+      '1.0.72',
+      '12/06/2026',
+    ]);
+  });
+
+  test('fetchCurrentAppData returns matching entry from appdata.csv', () async {
+    final client = MockClient((request) async {
+      return http.Response(
+        'developer,app_name,package_name,version_number,build_date\n'
+        '"Stefan Ronnkvist","Other App",com.example.other,2.0.0,01/01/2025\n'
+        '"Stefan Ronnkvist","Grammar Study",com.stefanronnkvist.paid.grammarstudy,1.0.72,12/06/2026\n',
+        200,
+      );
+    });
+
+    final current = await fetchCurrentAppData(client: client);
+    expect(current.appName, 'Grammar Study');
+    expect(current.packageName, 'com.stefanronnkvist.paid.grammarstudy');
+    expect(current.versionNumber, '1.0.72');
+    expect(current.buildDate, '12/06/2026');
   });
 
   test('the effective date is derived from the build when not overridden', () {
