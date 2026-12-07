@@ -1,6 +1,6 @@
 # Grammar Study
 
-Current version: **1.0.71+73** (the `version` field of `pubspec.yaml`).
+Current version: **1.0.76+78** (the `version` field of `pubspec.yaml`).
 
 Grammar Study is a Flutter grammar reference and practice app. It combines categorized vocabulary, definitions, tagged sentence structures, plain examples, and three interactive games. Study content ships with the app, so reference and game features work without a continuous internet connection.
 
@@ -15,7 +15,7 @@ Grammar Study is a Flutter grammar reference and practice app. It combines categ
 - **Sentence tab** - Search the same sentence collection without grammar tags.
 - **Help tab** - Read guidance for navigation, game controls, themes, data recovery, and offline/privacy behaviour.
 - **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions shows remote entries associated with this app.
-- **Privacy Policy tab** - Read the app's privacy policy and warranty disclaimer, with the app name, package, and the effective date of the running build.
+- **Privacy Policy tab** - Read the app's privacy policy and warranty disclaimer, current application version and identity details, and the directory of projects covered by the policy.
 - **Theme support** - System, light, and dark modes saved locally.
 - **Database diagnostics** - Inspect loaded grammar, sentence, and definition counts and restore the bundled database.
 - **Local study data** - Study content is bundled. Native builds restore from a bundled Hive database when possible; all platforms can rebuild from bundled exports.
@@ -120,7 +120,7 @@ flutter test
 | `test/features/games/slide/` | Board generation, alignment evaluation, drag and snap behaviour |
 | `test/features/games/drag/` | Sentence tokenizing, round building, drop matching |
 | `test/features/contact/` | Submissions CSV parsing, package filtering, contact form validation and URL rules |
-| `test/features/privacy/` | Privacy policy tab, standalone and embedded |
+| `test/features/privacy/` | Privacy policy tab, app identity, hosted CSV parsing, and bundled asset fallback |
 | `test/app/home_screen_test.dart` | Tab routing, theme menu, database diagnostics, tab panes |
 
 Widget tests that render data-driven tabs use `test/helpers/test_database.dart`,
@@ -150,12 +150,13 @@ Runtime/build assets currently used:
 - `assets/db_exports/sentences_with_word_type.txt` — tagged sentence structures
 - `assets/db_exports/sentences_without_word_type.txt` — plain sentence examples
 - `assets/prebuilt_db/assets_database_v1.hive` — bundled prebuilt Hive database used for restore/seed
+- `assets/appdata.csv` — bundled snapshot of the hosted project directory covered by the privacy policy
 
 ## Connectivity And Data
 
-- Grammar content is bundled with the app. Theme and selected grammar category preferences are stored locally; on web, persistence depends on browser storage.
+- Grammar content and reference project data are bundled with the app. Theme and selected grammar category preferences are stored locally; on web, persistence depends on browser storage.
 - Contact Us sends the entered name, email, and question together with package, version, build, platform, layout, orientation, and submission-time diagnostics to the configured contact endpoint.
-- Submissions downloads a remote CSV and filters its entries for the current package. Contact Us and Submissions require an internet connection; reference and game content do not.
+- Submissions downloads a remote CSV and filters its entries for the current package. The Privacy Policy tab displays hosted project details and falls back to bundled project data when offline or restricted by web CORS. Contact Us and Submissions require an internet connection; reference and game content do not.
 - No analytics or advertising dependencies are included.
 
 ## Developer

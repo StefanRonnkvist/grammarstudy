@@ -38,6 +38,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -56,7 +57,7 @@ const defaultAppDisplayName = 'Grammar Study';
 const defaultAppPackageName = 'com.stefanronnkvist.paid.grammarstudy';
 
 /// Default version number for this app.
-const defaultVersionNumber = '1.0.72';
+const defaultVersionNumber = '1.0.76';
 
 /// Checks whether [name] is a full reverse-DNS package name (e.g.
 /// `com.stefanronnkvist.paid.grammarstudy`). A short name without dots (such
@@ -160,7 +161,7 @@ set appDeveloper(String value) {
   _appDeveloper = value;
 }
 
-/// The version number of this app (e.g. `1.0.72`).
+/// The version number of this app (e.g. `1.0.76`).
 String get versionNumber {
   if (_versionNumber.isNotEmpty) return _versionNumber;
   final env = _envVersionNumber.isNotEmpty
@@ -329,6 +330,9 @@ Future<bool> postAppData({http.Client? client}) async {
 /// The hosted table of apps this policy covers, published as CSV.
 const projectsCsvUrl = 'https://stefanronnkvist.com/appdata.csv';
 
+/// The bundled fallback copy of the projects CSV.
+const projectsCsvAssetPath = 'assets/appdata.csv';
+
 /// One row of [projectsCsvUrl]: an app the policy applies to.
 class ProjectEntry {
   const ProjectEntry({
@@ -356,11 +360,15 @@ class ProjectEntry {
   ];
 }
 
-/// Downloads and parses [projectsCsvUrl].
+/// Downloads and parses [projectsCsvUrl], falling back to [projectsCsvAssetPath]
+/// when remote loading is unavailable (e.g. web CORS restrictions, offline).
 ///
-/// Throws on a non-200 response or a timeout, so the caller can show one clear
-/// failure message instead of a half-populated table.
-Future<List<ProjectEntry>> fetchProjects({http.Client? client}) async {
+/// Throws when both remote and bundled assets fail, so the caller can show
+/// one clear failure message instead of a half-populated table.
+Future<List<ProjectEntry>> fetchProjects({
+  http.Client? client,
+  AssetBundle? bundle,
+}) async {
   final httpClient = client ?? http.Client();
   try {
     var response = await httpClient
@@ -374,20 +382,33 @@ Future<List<ProjectEntry>> fetchProjects({http.Client? client}) async {
           .timeout(const Duration(seconds: 15));
     }
 
-    if (response.statusCode != 200) {
-      throw Exception('appdata.csv returned HTTP ${response.statusCode}');
+    if (response.statusCode == 200) {
+      return parseProjectsCsv(response.bodyBytes);
     }
 
-    // Decode as UTF-8 regardless of the declared header so non-ASCII developer
-    // names survive.
-    return parseProjectsCsv(response.bodyBytes);
+    if (client != null && bundle == null) {
+      throw Exception('appdata.csv returned HTTP ${response.statusCode}');
+    }
+  } catch (e) {
+    if (client != null && bundle == null) rethrow;
   } finally {
     if (client == null) httpClient.close();
+  }
+
+  try {
+    final assetString =
+        await (bundle ?? rootBundle).loadString(projectsCsvAssetPath);
+    return parseProjectsCsv(utf8.encode(assetString));
+  } catch (_) {
+    throw Exception('Failed to load projects table.');
   }
 }
 
 /// Retrieves this installation's app-data row by its platform package name.
-Future<ProjectEntry> fetchCurrentAppData({http.Client? client}) async {
+Future<ProjectEntry> fetchCurrentAppData({
+  http.Client? client,
+  AssetBundle? bundle,
+}) async {
   await captureBootVariables();
   final pkg = resolveFullPackageName(
     appPackageName.isNotEmpty
@@ -395,7 +416,7 @@ Future<ProjectEntry> fetchCurrentAppData({http.Client? client}) async {
         : (await PackageInfo.fromPlatform()).packageName,
   );
   try {
-    final projects = await fetchProjects(client: client);
+    final projects = await fetchProjects(client: client, bundle: bundle);
     final normalizedPkg = pkg.trim().toLowerCase();
     final normalizedApp = appDisplayName.trim().toLowerCase();
     return projects.firstWhere(
@@ -601,9 +622,10 @@ const privacyPolicySections = <PrivacySection>[
 
 /// Displays the complete privacy policy as a centered list of sections.
 class PrivacyTab extends StatelessWidget {
-  const PrivacyTab({super.key, this.client});
+  const PrivacyTab({super.key, this.client, this.bundle});
 
   final http.Client? client;
+  final AssetBundle? bundle;
 
   @override
   Widget build(BuildContext context) {
@@ -633,9 +655,9 @@ class PrivacyTab extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _CurrentAppMetadata(client: client),
+                _CurrentAppMetadata(client: client, bundle: bundle),
                 const SizedBox(height: 28),
-                _ProjectsSection(client: client),
+                _ProjectsSection(client: client, bundle: bundle),
                 const SizedBox(height: 22),
                 for (final section in privacyPolicySections) ...[
                   _PrivacySectionRow(section: section),
@@ -652,9 +674,10 @@ class PrivacyTab extends StatelessWidget {
 
 /// Loads this installation's identity from the hosted app-data CSV.
 class _CurrentAppMetadata extends StatefulWidget {
-  const _CurrentAppMetadata({this.client});
+  const _CurrentAppMetadata({this.client, this.bundle});
 
   final http.Client? client;
+  final AssetBundle? bundle;
 
   @override
   State<_CurrentAppMetadata> createState() => _CurrentAppMetadataState();
@@ -666,11 +689,17 @@ class _CurrentAppMetadataState extends State<_CurrentAppMetadata> {
   @override
   void initState() {
     super.initState();
-    _appData = fetchCurrentAppData(client: widget.client);
+    _appData = fetchCurrentAppData(
+      client: widget.client,
+      bundle: widget.bundle,
+    );
   }
 
   void _retry() {
-    setState(() => _appData = fetchCurrentAppData(client: widget.client));
+    setState(() => _appData = fetchCurrentAppData(
+          client: widget.client,
+          bundle: widget.bundle,
+        ));
   }
 
   @override
@@ -774,9 +803,10 @@ class _PrivacySectionRow extends StatelessWidget {
 /// loads, and if it fails, the section still renders its heading so the policy
 /// reads continuously; the failure case offers a retry instead of an empty gap.
 class _ProjectsSection extends StatefulWidget {
-  const _ProjectsSection({this.client});
+  const _ProjectsSection({this.client, this.bundle});
 
   final http.Client? client;
+  final AssetBundle? bundle;
 
   @override
   State<_ProjectsSection> createState() => _ProjectsSectionState();
@@ -788,11 +818,17 @@ class _ProjectsSectionState extends State<_ProjectsSection> {
   @override
   void initState() {
     super.initState();
-    _projects = fetchProjects(client: widget.client);
+    _projects = fetchProjects(
+      client: widget.client,
+      bundle: widget.bundle,
+    );
   }
 
   void _retry() {
-    setState(() => _projects = fetchProjects(client: widget.client));
+    setState(() => _projects = fetchProjects(
+          client: widget.client,
+          bundle: widget.bundle,
+        ));
   }
 
   @override
@@ -1004,19 +1040,20 @@ abstract final class PrivacyKit {
       postAppData(client: client);
 
   /// The Policy screen as a self-contained scaffold.
-  static Widget screen({http.Client? client}) =>
-      _PrivacyHomeScreen(client: client);
+  static Widget screen({http.Client? client, AssetBundle? bundle}) =>
+      _PrivacyHomeScreen(client: client, bundle: bundle);
 
   /// The policy document alone, for embedding in an existing navigation shell.
-  static Widget policyTab({http.Client? client}) =>
-      PrivacyTab(client: client);
+  static Widget policyTab({http.Client? client, AssetBundle? bundle}) =>
+      PrivacyTab(client: client, bundle: bundle);
 }
 
 /// Single-screen scaffold used by [PrivacyKit.screen].
 class _PrivacyHomeScreen extends StatelessWidget {
-  const _PrivacyHomeScreen({this.client});
+  const _PrivacyHomeScreen({this.client, this.bundle});
 
   final http.Client? client;
+  final AssetBundle? bundle;
 
   static const _ink = Color(0xFF07110E);
 
@@ -1030,7 +1067,7 @@ class _PrivacyHomeScreen extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
       ),
       body: SafeArea(
-        child: PrivacyTab(client: client),
+        child: PrivacyTab(client: client, bundle: bundle),
       ),
     );
   }

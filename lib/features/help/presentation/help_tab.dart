@@ -38,7 +38,7 @@ class HelpTab extends StatelessWidget {
       (
         title: 'Privacy Policy',
         body:
-            'The Privacy Policy tab states how the app handles data and the warranty it is offered with. It names the app, its package, and the effective date of the running build. Study content, the chosen theme, and the last Grammar category stay on your device; nothing is collected from you unless you use Contact Us, and that information is used only to reply and to maintain the app.',
+            'The Privacy Policy tab displays the privacy policy and warranty terms governing the app, current application version and identity details, and the directory of projects covered by the policy. Study content, the chosen theme, and the last Grammar category stay on your device; reference app data is bundled and synchronized with the hosted project directory. Nothing is collected from you unless you use Contact Us, and that information is used only to reply and to maintain the app.',
       ),
       (
         title: 'Theme And Preferences',
@@ -53,7 +53,7 @@ class HelpTab extends StatelessWidget {
       (
         title: 'Offline Use And Privacy',
         body:
-            'Grammar categories, definitions, sentence examples, and games are bundled with the app and work offline. Internet access is used to send Contact Us or load Submissions. Contact Us sends your name, return email, question, and app diagnostics described above. The app does not include advertising or analytics packages.',
+            'Grammar categories, definitions, sentence examples, reference app data, and games are bundled with the app and work offline. Internet access is used to send Contact Us, load Submissions, or refresh the published project directory. Contact Us sends your name, return email, question, and app diagnostics described above. The app does not include advertising or analytics packages.',
       ),
       (
         title: 'Study Tips',

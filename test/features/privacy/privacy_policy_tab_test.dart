@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grammarstudy/app/app_metadata.dart';
 import 'package:grammarstudy/features/privacy/presentation/privacy_policy_tab.dart';
@@ -198,4 +199,42 @@ void main() {
   test('formatBuildDate renders the policy date form', () {
     expect(formatBuildDate(DateTime(2031, 3, 9)), 'March 9, 2031');
   });
+
+  test('fetchProjects falls back to bundled asset when remote request fails', () async {
+    const csvContent = '''developer,app_name,package_name,build_date
+"Stefan Ronnkvist","Grammar Study",com.stefanronnkvist.paid.grammarstudy,12/07/2026
+''';
+    final mockBundle = _TestAssetBundle({
+      projectsCsvAssetPath: csvContent,
+    });
+
+    final mockClient = MockClient((request) async {
+      throw Exception('CORS or Network error');
+    });
+
+    final projects = await fetchProjects(
+      client: mockClient,
+      bundle: mockBundle,
+    );
+
+    expect(projects, isNotEmpty);
+    expect(projects.first.appName, equals('Grammar Study'));
+    expect(projects.first.packageName, equals('com.stefanronnkvist.paid.grammarstudy'));
+  });
+}
+
+class _TestAssetBundle extends CachingAssetBundle {
+  _TestAssetBundle(this._assets);
+
+  final Map<String, String> _assets;
+
+  @override
+  Future<ByteData> load(String key) async {
+    final content = _assets[key];
+    if (content != null) {
+      final bytes = Uint8List.fromList(utf8.encode(content));
+      return ByteData.sublistView(bytes);
+    }
+    throw Exception('Asset not found: $key');
+  }
 }

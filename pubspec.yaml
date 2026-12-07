@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.75+77
+version: 1.0.77+79
 
 environment:
   sdk: ^3.12.2
@@ -67,6 +67,7 @@ flutter:
     - assets/play_store_512.png
     - assets/db_exports/
     - assets/prebuilt_db/
+    - assets/appdata.csv
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -98,7 +99,7 @@ msix_config:
   display_name: Grammar Study
   publisher_display_name: Stefan Ronnkvist
   identity_name: com.stefanronnkvist.paid.grammarstudy
-  msix_version: 1.0.75.77
+  msix_version: 1.0.77.79
   logo_path: windows/runner/resources/app_icon.ico
   output_name: grammarstudy
   capabilities: internetClient

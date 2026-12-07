@@ -17,6 +17,7 @@ class PrivacyPolicyTab extends StatelessWidget {
     this.packageName,
     this.versionNumber,
     this.client,
+    this.bundle,
   });
 
   /// When false, the caller already provides a Scaffold (e.g. inside a TabBarView),
@@ -41,6 +42,9 @@ class PrivacyPolicyTab extends StatelessWidget {
   /// Optional HTTP client for tests or custom transport.
   final http.Client? client;
 
+  /// Optional asset bundle for tests or custom asset loading.
+  final AssetBundle? bundle;
+
   /// The policy sections from [PrivacyKit].
   static List<PrivacySection> sectionsFor([
     String? appName,
@@ -62,7 +66,7 @@ class PrivacyPolicyTab extends StatelessWidget {
       PrivacyKit.privacyPolicyEffectiveDate = effectiveDate!;
     }
 
-    final body = PrivacyTab(client: client);
+    final body = PrivacyTab(client: client, bundle: bundle);
 
     if (!usePageScaffold) {
       return body;
