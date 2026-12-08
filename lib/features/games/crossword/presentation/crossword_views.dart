@@ -77,7 +77,7 @@ class CrosswordGrid extends StatelessWidget {
           itemBuilder: (context, index) {
             final row = index ~/ crosswordGridSize;
             final col = index % crosswordGridSize;
-            final key = cellKeyFor(row, col);
+            final key = cellKey(row, col);
             final letter = puzzle.letters[key];
 
             if (letter == null) {
@@ -158,10 +158,7 @@ class CrosswordGrid extends StatelessWidget {
   }
 }
 
-/// Builds the `row:column` key for a grid coordinate.
-///
-/// Re-exported so the grid view can build cell keys without importing the
-/// generator, keeping one definition of the key format.
+/// Alias for [cellKey].
 String cellKeyFor(int row, int col) => cellKey(row, col);
 
 /// Renders the letter entry field, clear action, and selection message.

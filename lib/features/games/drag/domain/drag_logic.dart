@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import '../../../../core/text/text_utils.dart';
 import 'drag_models.dart';
 
+export 'drag_models.dart';
+
 /// Converts an annotated sentence into draggable display tokens.
 ///
 /// A parenthesized tag is attached to the preceding visible token as its

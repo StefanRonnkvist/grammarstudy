@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/text/text_utils.dart';
 import '../../../../core/widgets/dialog_views.dart';
 import '../../crossword/domain/crossword_models.dart';
-import '../domain/slide_models.dart';
 import '../domain/slide_logic.dart';
 import '../../presentation/game_scoreboard.dart';
 

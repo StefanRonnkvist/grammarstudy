@@ -9,6 +9,8 @@ import '../../../core/widgets/status_views.dart';
 import '../../../data/study_database_service.dart';
 import 'grammar_value_dialog.dart';
 
+export 'grammar_value_dialog.dart';
+
 /// Browses vocabulary by grammar category and links values to tagged examples.
 ///
 /// The last selected category is remembered across launches.

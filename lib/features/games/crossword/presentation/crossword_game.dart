@@ -204,7 +204,7 @@ class _CrosswordGameState extends State<CrosswordGame> {
     }
 
     for (var index = 0; index < word.word.length; index++) {
-      final key = cellKeyFor(
+      final key = cellKey(
         word.row + (word.isAcross ? 0 : index),
         word.col + (word.isAcross ? index : 0),
       );
@@ -239,7 +239,7 @@ class _CrosswordGameState extends State<CrosswordGame> {
   ) {
     final locked = <String>{};
     for (var index = 0; index < word.word.length; index++) {
-      final key = cellKeyFor(
+      final key = cellKey(
         word.row + (word.isAcross ? 0 : index),
         word.col + (word.isAcross ? index : 0),
       );
@@ -279,7 +279,7 @@ class _CrosswordGameState extends State<CrosswordGame> {
   }) {
     final enteredLetters = letters ?? _enteredLettersByCell;
     for (var index = 0; index < word.word.length; index++) {
-      final key = cellKeyFor(
+      final key = cellKey(
         word.row + (word.isAcross ? 0 : index),
         word.col + (word.isAcross ? index : 0),
       );
@@ -372,7 +372,7 @@ class _CrosswordGameState extends State<CrosswordGame> {
     final lockedCells = _lockedCellsForWord(puzzle, activeWord);
     final keys = <String>[
       for (var index = 0; index < length; index++)
-        cellKeyFor(
+        cellKey(
           activeWord.row + (activeWord.isAcross ? 0 : index),
           activeWord.col + (activeWord.isAcross ? index : 0),
         ),
@@ -432,7 +432,7 @@ class _CrosswordGameState extends State<CrosswordGame> {
 
     setState(() {
       _enteredLettersByCell = entered;
-      _selectedCellKey ??= cellKeyFor(activeWord.row, activeWord.col);
+      _selectedCellKey ??= cellKey(activeWord.row, activeWord.col);
       if (isComplete &&
           !_revealedWordIds.contains(activeWord.id) &&
           (correctValues + incorrectValues) > 0) {
@@ -472,7 +472,7 @@ class _CrosswordGameState extends State<CrosswordGame> {
     setState(() {
       final entered = Map<String, String>.from(_enteredLettersByCell);
       for (var index = 0; index < word.word.length; index++) {
-        final key = cellKeyFor(
+        final key = cellKey(
           word.row + (word.isAcross ? 0 : index),
           word.col + (word.isAcross ? index : 0),
         );
@@ -569,7 +569,7 @@ class _CrosswordGameState extends State<CrosswordGame> {
         activeWord != null && _allCellsFilled(puzzle, activeWord);
     final startNumbersByCellKey = <String, int>{
       for (final word in puzzle.placedWords)
-        cellKeyFor(word.row, word.col): startNumbers[word.id] ?? 0,
+        cellKey(word.row, word.col): startNumbers[word.id] ?? 0,
     };
 
     return Column(

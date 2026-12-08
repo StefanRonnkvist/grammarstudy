@@ -1,6 +1,6 @@
 # Grammar Study
 
-Current version: **1.0.76+78** (the `version` field of `pubspec.yaml`).
+Current version: **1.0.78+80** (the `version` field of `pubspec.yaml`).
 
 Grammar Study is a Flutter grammar reference and practice app. It combines categorized vocabulary, definitions, tagged sentence structures, plain examples, and three interactive games. Study content ships with the app, so reference and game features work without a continuous internet connection.
 
@@ -13,7 +13,7 @@ Grammar Study is a Flutter grammar reference and practice app. It combines categ
 - **Grammar tab** - Browse grammar categories and their definitions and values, search as you type, and open sentences matching a value. Matching examples switch between plain and tagged text.
 - **Structure tab** - Search tagged sentence examples.
 - **Sentence tab** - Search the same sentence collection without grammar tags.
-- **Help tab** - Read guidance for navigation, game controls, themes, data recovery, and offline/privacy behaviour.
+- **Help tab** - Read comprehensive guidance for navigation, game controls and scoring rules, category search, theme selection, diagnostics, database recovery, and offline privacy principles.
 - **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions shows remote entries associated with this app.
 - **Privacy Policy tab** - Read the app's privacy policy and warranty disclaimer, current application version and identity details, and the directory of projects covered by the policy.
 - **Theme support** - System, light, and dark modes saved locally.

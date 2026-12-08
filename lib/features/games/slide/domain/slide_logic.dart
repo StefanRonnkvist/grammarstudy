@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import '../../crossword/domain/crossword_models.dart';
 import 'slide_models.dart';
 
+export 'slide_models.dart';
+
 /// Chooses a target word and one draggable vertical word per target letter.
 ///
 /// Each vertical word is guaranteed to contain the letter it must align.

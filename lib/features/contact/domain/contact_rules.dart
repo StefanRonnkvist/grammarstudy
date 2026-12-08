@@ -1,6 +1,8 @@
 /// Validation and payload rules for the Contact Us form.
 library;
 
+export 'contact_response.dart';
+
 /// Minimum accepted length of a return name.
 const int contactNameMinLength = 2;
 

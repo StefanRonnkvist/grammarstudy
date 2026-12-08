@@ -6,22 +6,10 @@ Future<void> showWordTypeDefinitionDialog(
   required String wordType,
   required String? definition,
 }) {
-  return showDialog<void>(
-    context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: Text(wordType),
-        content: Text(
-          definition ?? 'Definition not available for this word type.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      );
-    },
+  return showMessageDialog(
+    context,
+    title: wordType,
+    message: definition ?? 'Definition not available for this word type.',
   );
 }
 

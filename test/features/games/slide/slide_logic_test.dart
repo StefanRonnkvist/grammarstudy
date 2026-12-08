@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grammarstudy/features/games/crossword/domain/crossword_models.dart';
 import 'package:grammarstudy/features/games/slide/domain/slide_logic.dart';
-import 'package:grammarstudy/features/games/slide/domain/slide_models.dart';
 
 void main() {
   const candidates = [

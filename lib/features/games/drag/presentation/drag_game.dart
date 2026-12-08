@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../core/layout/text_measurement.dart';
 import '../domain/drag_logic.dart';
-import '../domain/drag_models.dart';
 import '../../presentation/game_scoreboard.dart';
 
 /// Hosts the Drag game: rebuild a tagged sentence by placing its words.

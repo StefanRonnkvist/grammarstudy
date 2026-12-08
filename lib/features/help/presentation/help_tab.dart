@@ -1,102 +1,229 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Presents static guidance for every study area and recovery control.
+/// Presents structured in-app guidance for every study area, game control,
+/// preferences, database diagnostics, and privacy principles.
 class HelpTab extends StatelessWidget {
   const HelpTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final sections = <({String title, String body})>[
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final sections = <({String title, String body, IconData icon})>[
       (
         title: 'Getting Started',
+        icon: Icons.explore_outlined,
         body:
-            'The seven top-level tabs are Games, Grammar, Structure, Sentence, Help, Information, and Privacy Policy. Start in Grammar: choose a category, review its definition and values, then open a value to see matching sentences. Switch examples between plain and tagged forms, then practise in Games. Study content is bundled with the app for offline use.',
+            'Grammar Study organizes grammar learning into seven primary areas: '
+            'Games, Grammar, Structure, Sentence, Help, Information, and Privacy Policy.\n\n'
+            'A proven study path is:\n'
+            '1. Start in Grammar: select a category (such as Noun, Verb, Adjective, or Preposition), '
+            'review its linguistic definition, and explore the list of vocabulary values.\n'
+            '2. Select any value to view real sentence examples containing that word.\n'
+            '3. Tap any example to switch between natural plain text and tagged grammatical structures.\n'
+            '4. Reinforce your mastery in Games: test spelling and word types in Slide, vocabulary '
+            'in Crossword, and sentence syntax in Drag.\n\n'
+            'All study content is bundled locally with the app, ensuring full offline functionality.',
       ),
       (
         title: 'Games Tab',
+        icon: Icons.sports_esports_outlined,
         body:
-            'Choose Crossword, Slide, or Drag from the game tabs. Games opens on Drag. Each game tab shows running Correct and Incorrect totals. Scores remain while each game screen is active, including when starting another round, and are not saved between app sessions.\n\n'
-            '• Crossword: select a numbered grid cell and type the active word one letter at a time. A cell shared by Across and Down clues lets you choose which word to answer. Complete a word to see correct letters in green and incorrect letters in red; the score counts each entered letter once when its word is first completed. Re-entering or correcting a completed word does not score it again. Revealed words do not add score. Clues give direction, length, and word type. Select a clue or tap its selected grid cell again to see a sentence hint and optionally reveal the word. Hint shows masked words and types for the whole puzzle. Clear Cell clears editable letters in the active word; crossing or revealed letters stay. New Puzzle generates another grid.\n\n'
-            '• Slide: drag vertical letter columns until the target letters line up with the horizontal row, then select Submit. The result shows correct letters, and the running score adds every correct and incorrect position on each submission. A repeated Submit without moving the board does not add score; after you move a column, submit again to score the new attempt. Correct positions lock in place. Select the word type for its definition, Hint for a sentence example, or New Word for another round.\n\n'
-            '• Drag: drag each word from the word list to its matching blank in the tagged sentence. Correct placements are confirmed by color and become fixed. Every accepted correct placement and every incorrect drop onto a word target is counted; a word dropped outside a target is not scored. An incorrect word stays available to try again. Select New Sentence for another round.',
+            'The Games tab offers three interactive study modes: Crossword, Slide, and Drag '
+            '(the tab opens on Drag by default). Each game includes an on-screen running scoreboard '
+            'tracking Correct and Incorrect actions during your active play session. Scores remain '
+            'in memory while the game screen is active and reset between app launches.\n\n'
+            '• Crossword: Solves dynamically generated puzzles built from grammar vocabulary. '
+            'Numbered grid cells correspond to Across and Down clues showing direction, answer length, '
+            'and grammar category. Tap any numbered cell to focus on that clue; at shared intersections, '
+            'choose which clue to solve. Type letters one-by-one. Entered letters stay blue until the entire '
+            'clue is filled, then immediately evaluate in green (correct) or red (incorrect). Scoring counts '
+            'each entered letter once upon first completion of each clue; re-entries or revealed letters do not '
+            'add score. Tap an active cell or clue again to open sentence hints or optionally reveal the word. '
+            'Hint provides a masked overview of all words and types. Clear Cell clears editable letters in the active '
+            'word while preserving crossings and reveals. New Puzzle generates another unique grid.\n\n'
+            '• Slide: Tests word formation and grammar categories. Drag vertical letter columns up or down until '
+            'the target letters align with the horizontal highlight row, then tap Submit. Correct positions turn green '
+            'and lock in place, while incorrect columns remain movable. The scoreboard increments each correct and incorrect '
+            'letter position upon submission. Repeatedly tapping Submit without moving columns does not add duplicate score. '
+            'Tap the word type button to read its official definition, tap Hint for an example sentence, or select New Word '
+            'for a fresh round.\n\n'
+            '• Drag: Reconstructs tagged sentences word-by-word. Target blanks correspond to grammatical parts of speech, '
+            'color-coded with distinct palette tones. Drag word chips from the bank into the matching blanks. Correct drops '
+            'lock firmly with matching color and increment Correct score; incorrect drops flash red, increment Incorrect score, '
+            'and return the word chip to the tray to try again. Dropping outside target areas is ignored. Tap New Sentence '
+            'to practice another sentence structure.',
       ),
       (
         title: 'Grammar',
+        icon: Icons.menu_book_outlined,
         body:
-            'Choose a category from the inner tabs. Its definition appears above the values when available. Search filters the values as you type and ranks values that start with your search first. Select a value to open its matching sentences. Each result starts as plain text; select it to switch to the tagged structure. Your last selected category is remembered on this device.',
+            'Browse parts of speech and grammatical categories via the horizontal category tabs. '
+            'When available, a comprehensive grammatical definition card appears at the top. '
+            'The search field filters values in real time as you type, prioritizing words that start with '
+            'your query at the top of the list, followed by alphabetical matches.\n\n'
+            'Tap any vocabulary value to open its Matches Dialog, showing every example sentence in the study '
+            'database containing that word. Each sentence displays in natural readable text; tap it to toggle '
+            'the fully annotated grammatical structure with the matched word highlighted. Your last-selected '
+            'category is automatically remembered on your device for quick continuation.',
       ),
       (
         title: 'Structure And Sentence',
+        icon: Icons.format_list_bulleted_outlined,
         body:
-            'Structure shows the study sentences with parenthesized grammar tags. Sentence shows the same collection as plain text without tags. Search either list as you type; entries beginning with your search are ranked first.',
+            'The Structure and Sentence tabs provide two complementary perspectives on the study sentence repository:\n\n'
+            '• Structure: Displays sentences with explicit parenthesized grammar tags identifying the grammatical role '
+            'of every word (e.g. noun, verb, determiner, preposition).\n'
+            '• Sentence: Presents the identical sentence collection with all grammar tags stripped away, allowing for '
+            'smooth, unobstructed natural reading.\n\n'
+            'Both tabs feature instant search-as-you-type with prefix ranking so you can swiftly locate patterns or vocabulary.',
       ),
       (
         title: 'Information: Contact Us And Submissions',
+        icon: Icons.info_outline,
         body:
-            'Contact Us lets you send a question, correction, or suggestion. The form sends your name, return email, and message along with app diagnostics: package name, app version and build, platform, layout, orientation, and submission time. Submissions loads a remote CSV and shows entries associated with this app. Both features need an internet connection; grammar reference and games use bundled data.',
+            'The Information tab connects you to support and community submissions:\n\n'
+            '• Contact Us: Submit questions, corrections, or suggestions directly to the author. The form automatically '
+            'attaches anonymous diagnostic details (package name, version, build number, platform, screen layout, '
+            'orientation, and timestamp) to facilitate rapid debugging and resolution.\n'
+            '• Submissions: Loads remote project entries and community submissions associated with this app from the server registry.\n\n'
+            'Both features require an active internet connection; all reference and game features continue to work offline.',
       ),
       (
         title: 'Privacy Policy',
+        icon: Icons.policy_outlined,
         body:
-            'The Privacy Policy tab displays the privacy policy and warranty terms governing the app, current application version and identity details, and the directory of projects covered by the policy. Study content, the chosen theme, and the last Grammar category stay on your device; reference app data is bundled and synchronized with the hosted project directory. Nothing is collected from you unless you use Contact Us, and that information is used only to reply and to maintain the app.',
+            'The Privacy Policy tab outlines the legal terms, warranty disclaimer, app identity, version number, '
+            'and list of projects covered under the policy. Study content, user theme choices, and saved category selections '
+            'remain strictly on your device. The app incorporates a bundled fallback registry (appdata.csv) so policy and '
+            'project information remain accessible offline. No personal information is gathered unless you voluntarily send '
+            'a message through Contact Us, and no third-party ads or tracking trackers are embedded.',
       ),
       (
         title: 'Theme And Preferences',
+        icon: Icons.palette_outlined,
         body:
-            'Use the palette icon in the app bar to choose System, Light, or Dark theme. Theme and the selected Grammar category are saved on this device. Game rounds, progress, and scores remain only in memory and are not saved between sessions. On web, saved preferences and study data depend on browser storage and may be removed if site data is cleared.',
+            'Customize your reading experience using the palette icon in the top AppBar. Choose between System theme, '
+            'Light theme, or Dark theme. Your selected theme and your last viewed grammar category are saved on your device.\n\n'
+            'Game scores, active rounds, and board positions are kept in memory only during play and are reset when the app '
+            'is closed. On web platforms, preferences and study data reside in browser local storage and will reset if browser '
+            'site data is cleared.',
       ),
       (
         title: 'Database And Troubleshooting',
+        icon: Icons.storage_outlined,
         body:
-            'Select the storage icon in the app bar to open Database Diagnostics and review loaded grammar, sentence, and definition counts. If study content is missing, choose Restore and wait for the confirmation message. Native builds restore the packaged database when possible; web and native fallback recovery rebuild from the exports bundled with the app. If browser storage was cleared, reopen the app to seed the study data again.',
+            'Tap the storage icon in the AppBar to inspect the Database Diagnostics dialog. Here you can verify loaded record '
+            'counts for grammar types, vocabulary values, tagged sentences, plain sentences, and word definitions.\n\n'
+            'If study data ever appears incomplete or needs a reset, tap the Restore button in the diagnostics dialog. '
+            'On native platforms, this replaces the active Hive database with the bundled prebuilt snapshot; on web or in '
+            'recovery scenarios, it rebuilds seamlessly from the bundled source exports.',
       ),
       (
         title: 'Offline Use And Privacy',
+        icon: Icons.wifi_off_outlined,
         body:
-            'Grammar categories, definitions, sentence examples, reference app data, and games are bundled with the app and work offline. Internet access is used to send Contact Us, load Submissions, or refresh the published project directory. Contact Us sends your name, return email, question, and app diagnostics described above. The app does not include advertising or analytics packages.',
+            'Grammar Study is engineered from the ground up as an offline-first learning tool. The complete grammar dictionary, '
+            'category definitions, thousands of sentence examples, and all three interactive game engines are packaged directly '
+            'into the application binary.\n\n'
+            'Internet access is used strictly on demand when submitting the Contact Us form, fetching remote Submissions, '
+            'or refreshing the hosted privacy project registry. No background analytic beacons or advertising networks are used.',
       ),
       (
         title: 'Study Tips',
+        icon: Icons.lightbulb_outline,
         body:
-            'Use Grammar to learn a category and find examples. Compare the tagged patterns in Structure with the readable examples in Sentence. Practise vocabulary with Crossword, spelling and word categories with Slide, or sentence structure with Drag.',
+            'Maximize your learning efficiency with this structured approach:\n'
+            '• Explore the Grammar tab to master word categories and definitions.\n'
+            '• Compare tagged patterns in Structure against natural examples in Sentence to internalize English syntax rules.\n'
+            '• Train recall with Slide to solidify spelling and word classification.\n'
+            '• Challenge your vocabulary in Crossword with contextual sentence hints.\n'
+            '• Test your sentence construction mastery in Drag by dropping words into grammatical blanks.',
       ),
     ];
 
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Help', style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(
-              'Grammar Study connects grammar categories, tagged structures, plain examples, and practice games. Study content is bundled for offline use. This guide explains the main controls and how the app uses data.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 20),
-            for (final section in sections) ...[
-              _buildSection(title: section.title, content: section.body),
-              const SizedBox(height: 18),
-            ],
+            Text('Help & User Guide', style: theme.textTheme.headlineSmall),
             const SizedBox(height: 6),
+            Text(
+              'Comprehensive guidance for navigating study areas, game mechanics, '
+              'scoring, settings, data recovery, and offline privacy.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            for (final section in sections) ...[
+              _buildSection(
+                context,
+                title: section.title,
+                icon: section.icon,
+                content: section.body,
+              ),
+              const SizedBox(height: 14),
+            ],
+            const SizedBox(height: 12),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSection({required String title, required String content}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+  Widget _buildSection(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required String content,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      elevation: 0,
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
-        const SizedBox(height: 8),
-        Text(content, style: const TextStyle(fontSize: 14, height: 1.6)),
-      ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 22, color: colorScheme.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              content,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.55,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

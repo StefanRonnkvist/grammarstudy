@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../domain/contact_rules.dart';
-import '../domain/contact_response.dart';
 
 /// Validates [serverUrl] and creates a contact form for its `contact.php`
 /// endpoint. Existing paths that already end in `contact.php` are preserved.
@@ -112,8 +111,6 @@ class _ContactPageState extends State<ContactPage> {
     };
   }
 
-  String _layoutName(double width) => contactLayoutName(width);
-
   @override
   void initState() {
     super.initState();
@@ -187,7 +184,7 @@ class _ContactPageState extends State<ContactPage> {
 
     final MediaQueryData mediaQuery = MediaQuery.of(context);
     final String orientation = mediaQuery.orientation.name;
-    final String layout = _layoutName(mediaQuery.size.width);
+    final String layout = contactLayoutName(mediaQuery.size.width);
     final TargetPlatform targetPlatform = defaultTargetPlatform;
 
     final Map<String, String> requestData = {
@@ -323,12 +320,6 @@ class _ContactPageState extends State<ContactPage> {
       );
   }
 
-  String? _validateName(String? value) => validateContactName(value);
-
-  String? _validateEmail(String? value) => validateContactEmail(value);
-
-  String? _validateQuestion(String? value) => validateContactQuestion(value);
-
   Widget _buildDiagnosticRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -388,7 +379,7 @@ class _ContactPageState extends State<ContactPage> {
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.name],
-                    validator: _validateName,
+                    validator: validateContactName,
                   ),
                   const SizedBox(height: 16),
 
@@ -404,7 +395,7 @@ class _ContactPageState extends State<ContactPage> {
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
                     autocorrect: false,
-                    validator: _validateEmail,
+                    validator: validateContactEmail,
                   ),
                   const SizedBox(height: 16),
 
@@ -476,7 +467,7 @@ class _ContactPageState extends State<ContactPage> {
                           ),
                           _buildDiagnosticRow(
                             'Layout',
-                            _layoutName(mediaQuery.size.width),
+                            contactLayoutName(mediaQuery.size.width),
                           ),
                         ],
                       ),
@@ -502,7 +493,7 @@ class _ContactPageState extends State<ContactPage> {
                     maxLength: 3000,
                     keyboardType: TextInputType.multiline,
                     textCapitalization: TextCapitalization.sentences,
-                    validator: _validateQuestion,
+                    validator: validateContactQuestion,
                   ),
                   const SizedBox(height: 16),
 
