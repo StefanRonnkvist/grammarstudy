@@ -108,10 +108,14 @@ class _HelpTabState extends State<HelpTab> {
       icon: Icons.policy_outlined,
       body:
           'The Privacy Policy tab outlines the legal terms, warranty disclaimer, app identity, version number, '
-          'and list of projects covered under the policy. Study content, user theme choices, and saved category selections '
-          'remain strictly on your device. The app incorporates a bundled fallback registry (appdata.csv) so policy and '
-          'project information remain accessible offline. No personal information is gathered unless you voluntarily send '
-          'a message through Contact Us, and no third-party ads or tracking trackers are embedded.',
+          'and directory of projects covered under the policy. Legal text is powered by a hosted single-source '
+          'document (http://stefanronnkvist.com/privacy%20text.txt), ensuring all policy updates and terms remain '
+          'synchronized across deployments from a single source of truth.\n\n'
+          'The app also incorporates bundled offline fallback copies (assets/privacy text.txt and assets/appdata.csv) '
+          'so complete policy terms and project registries remain instantly readable even without network access. '
+          'Study content, user theme preferences, and saved category selections stay strictly on your local device. '
+          'No personal information is collected unless you voluntarily submit a message via Contact Us, and no '
+          'third-party analytics or ad trackers are embedded.',
     ),
     (
       title: 'Theme And Preferences',
@@ -141,7 +145,9 @@ class _HelpTabState extends State<HelpTab> {
           'category definitions, thousands of sentence examples, and all three interactive game engines are packaged directly '
           'into the application binary.\n\n'
           'Internet access is used strictly on demand when submitting the Contact Us form, fetching remote Submissions, '
-          'or refreshing the hosted privacy project registry. No background analytic beacons or advertising networks are used.',
+          'or refreshing the hosted single-source privacy text and project registry. When offline, bundled fallback assets '
+          '(assets/privacy text.txt and assets/appdata.csv) ensure uninterrupted access. No background analytic beacons '
+          'or advertising networks are used.',
     ),
     (
       title: 'Study Tips',

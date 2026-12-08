@@ -1,6 +1,6 @@
 # Grammar Study
 
-Current version: **1.0.81+83** (the `version` field of `pubspec.yaml`).
+Current version: **1.0.82+84** (the `version` field of `pubspec.yaml`).
 
 Grammar Study is a Flutter grammar reference and practice app. It combines categorized vocabulary, definitions, tagged sentence structures, plain examples, and three interactive games. Study content ships with the app, so reference and game features work without a continuous internet connection.
 
@@ -15,7 +15,7 @@ Grammar Study is a Flutter grammar reference and practice app. It combines categ
 - **Sentence tab** - Search the same sentence collection without grammar tags.
 - **Help tab** - Read comprehensive guidance for navigation, game controls and scoring rules, category search, theme selection, diagnostics, database recovery, and offline privacy principles. Includes instant keyword search across all guide sections.
 - **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions shows remote entries associated with this app.
-- **Privacy Policy tab** - Read the app's privacy policy and warranty disclaimer, current application version and identity details, and the directory of projects covered by the policy.
+- **Privacy Policy tab** - Read the app's privacy policy and warranty disclaimer, current application version and identity details, and the directory of projects covered by the policy. Powered by hosted single-source policy text (`http://stefanronnkvist.com/privacy%20text.txt`) with bundled offline fallbacks (`assets/privacy text.txt` and `assets/appdata.csv`).
 - **Theme support** - System, light, and dark modes saved locally.
 - **Database diagnostics** - Inspect loaded grammar, sentence, and definition counts and restore the bundled database.
 - **Local study data** - Study content is bundled. Native builds restore from a bundled Hive database when possible; all platforms can rebuild from bundled exports.
@@ -78,24 +78,24 @@ Code is organised into four clean layers so that features stay independent.
 ```
 lib/
   main.dart                 Entry point and startup gate
-  app/
+  app/                      Application shell, bootstrapping, theming, navigation (app.dart facade)
     bootstrap/              Database startup and failure recovery
     home/                   App bar, top tabs, and tab routing
     theme/                  Light and dark theme construction
-  core/                     Shared, feature-agnostic helpers
+  core/                     Shared, feature-agnostic helpers (core.dart facade)
     layout/                 Responsive breakpoints and text measurement
     search/                 Prefix-ranked filtering and sorting
     text/                   Normalization and word matching
     widgets/                Reusable status, search, and dialog views
-  data/                     Study database access and schema
-  features/
+  data/                     Study database access and schema (data.dart facade)
+  features/                 Vertical study slices (features.dart facade)
     games/                  crossword | slide | drag, each with domain + presentation
     grammar/                Category browsing and value-to-sentence dialogs
     structure/              Tagged sentence reference
     sentence/               Plain sentence reference
     help/                   In-app guidance
     information/            Contact and submissions grouping
-    privacy/                Privacy policy and warranty tab
+    privacy/                Single-source privacy policy and warranty tab
     contact/                Support form, submissions list, and CSV parsing
 ```
 
@@ -151,12 +151,13 @@ Runtime/build assets currently used:
 - `assets/db_exports/sentences_without_word_type.txt` — plain sentence examples
 - `assets/prebuilt_db/assets_database_v1.hive` — bundled prebuilt Hive database used for restore/seed
 - `assets/appdata.csv` — bundled snapshot of the hosted project directory covered by the privacy policy
+- `assets/privacy text.txt` — bundled snapshot of the hosted single-source privacy policy text
 
 ## Connectivity And Data
 
 - Grammar content and reference project data are bundled with the app. Theme and selected grammar category preferences are stored locally; on web, persistence depends on browser storage.
 - Contact Us sends the entered name, email, and question together with package, version, build, platform, layout, orientation, and submission-time diagnostics to the configured contact endpoint.
-- Submissions downloads a remote CSV and filters its entries for the current package. The Privacy Policy tab displays hosted project details and falls back to bundled project data when offline or restricted by web CORS. Contact Us and Submissions require an internet connection; reference and game content do not.
+- Submissions downloads a remote CSV and filters its entries for the current package. The Privacy Policy tab displays hosted project details and single-source policy text (`http://stefanronnkvist.com/privacy%20text.txt`), falling back to bundled data (`assets/privacy text.txt` and `assets/appdata.csv`) when offline or restricted by web CORS. Contact Us and Submissions require an internet connection; reference and game content do not.
 - No analytics or advertising dependencies are included.
 
 ## Developer

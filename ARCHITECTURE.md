@@ -11,6 +11,7 @@ Flutter study app: local (Hive) grammar database + 7 top-level study areas + 3 m
 lib/
 ├── main.dart                    Entry point + bootstrap state machine
 ├── app/                         App shell (MaterialApp, theme, tabs)
+│   ├── app.dart                 Simplified app facade re-exporting app infrastructure
 │   ├── bootstrap/               Database startup & prebuilt restore
 │   ├── home/                    App bar, top tabs, and tab routing
 │   └── theme/                   Light and dark theme construction
@@ -31,7 +32,7 @@ lib/
     ├── grammar/                 Category browsing, definitions, value matching
     ├── help/                    Interactive searchable in-app user guide
     ├── information/             Contact and submissions grouping
-    ├── privacy/                 Privacy policy and warranty tab
+    ├── privacy/                 Single-source privacy policy, portable privacy kit, and warranty tab
     ├── sentence/                Plain sentence reference
     └── structure/               Tagged sentence reference
 ```
@@ -46,7 +47,7 @@ main → app → features → data → (Hive/assets)
 * `core/` never imports `app/`, `data/` or `features/`.
 * `features/` never imports `app/`.
 * `app/` is the only place that knows about `MaterialApp` composition.
-* Facades (`core/core.dart`, `data/data.dart`, `features/features.dart`) streamline imports and avoid brittle deep relative paths.
+* Facades (`app/app.dart`, `core/core.dart`, `data/data.dart`, `features/features.dart`) streamline imports and avoid brittle deep relative paths.
 
 ---
 
@@ -225,9 +226,12 @@ and the copy:
 ### 7.5 information/ — support & submissions grouping
 * `presentation/information_tab.dart` — groups Contact Us and Submissions via sub-tabs.
 
-### 7.5b privacy/ — static legal page
+### 7.5b privacy/ — single-source privacy policy
 * `presentation/privacy_policy_tab.dart` — `PrivacyPolicyTab`: the policy body,
   the warranty disclaimer and the source link, backed by `privacy_kit.dart`.
+* `privacy_kit.dart` — portable, single-source privacy module. Fetches hosted policy
+  text (`privacy text.txt`) for centralized updates across deployments, with bundled
+  offline fallback (`assets/privacy text.txt` and `assets/appdata.csv`).
 
 ### 7.6 contact/ — the only network module
 * `domain/contact_rules.dart` — validation (name ≥2, question ≥5, email regex),

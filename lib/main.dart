@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
-import 'app/bootstrap/database_bootstrap.dart';
-import 'app/main_app.dart';
-import 'app/splash_screen.dart';
+import 'app/app.dart';
 import 'features/privacy/privacy_kit.dart';
 
 /// Starts Flutter with a bootstrap widget that prepares persistent study data.

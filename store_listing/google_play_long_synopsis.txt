@@ -37,6 +37,6 @@ SUPPORT AND PRIVACY
 
 Use Contact Us in the Information tab to send questions, corrections, or suggestions. The form sends your name, return email, message, and diagnostics: package, version, build, platform, layout, orientation, and submission time. Submissions loads a remote CSV for this app. Both need an internet connection; reference and games do not. The app includes no advertising or analytics.
 
-The Help tab explains study areas, game controls, themes, and data recovery. The Privacy Policy tab shows privacy and warranty terms, app version, package identity, effective date, and covered projects.
+The Help tab explains study areas, game controls, themes, and data recovery. The Privacy Policy tab shows single-source policy terms, warranty details, app version, and covered projects with bundled offline fallback.
 
 Grammar content and reference app data ship with the app for offline use. Your theme and selected grammar category are saved on your device; game rounds and scores are not saved between sessions. On web, saved preferences depend on browser storage.
