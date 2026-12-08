@@ -6,9 +6,11 @@ FIND GRAMMAR IN REAL SENTENCES
 
 The Grammar tab groups vocabulary by category. Choose a category to see its definition and values, search as you type, and select a value to open sentences that use it. Each matching sentence can be switched between plain text and its tagged grammatical structure.
 
-The Structure tab presents tagged sentence examples; Sentence presents the same collection without tags. Both lists filter as you type and rank entries that begin with your search first.
+The Structure tab presents tagged sentence examples; the Sentence tab presents the same collection without tags. Both lists filter as you type and rank entries that begin with your search first.
 
 PRACTICE WITH THREE GAMES
+
+The Games tab offers three interactive study modes, opening on Drag by default:
 
 CROSSWORD
 Solve generated crosswords from grammar vocabulary. Clues show direction, answer length, and word type. Select a numbered cell and enter the active word one letter at a time; at a crossing, choose which clue to answer. Completed words show correct and incorrect letters in color. A running Correct/Incorrect score counts each entered letter once when a clue is first completed; revealed clues do not score. Totals continue across new puzzles while the game screen remains active. Open a clue or select its active cell again for a sentence hint and an option to reveal that word. Hint shows masked puzzle answers and word types. Clear Cell clears editable letters in the active word; New Puzzle starts another grid.

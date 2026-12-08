@@ -5,15 +5,35 @@ Flutter study app: local (Hive) grammar database + 7 top-level study areas + 3 m
 
 ---
 
-## 1. Layer model
+## 1. Layer Model & Simplified Structure
 
 ```
 lib/
 ├── main.dart                    Entry point + bootstrap state machine
 ├── app/                         App shell (MaterialApp, theme, tabs)
+│   ├── bootstrap/               Database startup & prebuilt restore
+│   ├── home/                    App bar, top tabs, and tab routing
+│   └── theme/                   Light and dark theme construction
 ├── core/                        Cross-cutting pure utilities & shared widgets
+│   ├── core.dart                Simplified facade re-exporting core services
+│   ├── layout/                  Responsive breakpoints and text measurement
+│   ├── search/                  Prefix-ranked filtering and sorting
+│   ├── text/                    Normalization and word matching
+│   └── widgets/                 Reusable status, search, and dialog views
 ├── data/                        Persistence: schema + Hive-backed repository
+│   ├── data.dart                Simplified data facade
+│   ├── study_database_schema.dart
+│   └── study_database_service.dart
 └── features/                    Vertical slices (domain/ + presentation/)
+    ├── features.dart            Simplified features facade exporting all study tabs
+    ├── contact/                 Contact form, submissions CSV table & domain rules
+    ├── games/                   crossword | slide | drag, each with domain + presentation
+    ├── grammar/                 Category browsing, definitions, value matching
+    ├── help/                    Interactive searchable in-app user guide
+    ├── information/             Contact and submissions grouping
+    ├── privacy/                 Privacy policy and warranty tab
+    ├── sentence/                Plain sentence reference
+    └── structure/               Tagged sentence reference
 ```
 
 Dependency direction (strict, one-way):
@@ -26,6 +46,7 @@ main → app → features → data → (Hive/assets)
 * `core/` never imports `app/`, `data/` or `features/`.
 * `features/` never imports `app/`.
 * `app/` is the only place that knows about `MaterialApp` composition.
+* Facades (`core/core.dart`, `data/data.dart`, `features/features.dart`) streamline imports and avoid brittle deep relative paths.
 
 ---
 
@@ -129,8 +150,7 @@ main_app.dart
 * Body = `WebStorageNotice` (web-only, session-dismissible banner) + `HomeTabView`.
 
 `home_tabs.dart` — ordered label list; `home_tab_view.dart` — matching widget list
-(order must stay in sync). The last two, Help and Information, are guidance and
-support; Privacy Policy is a legal page rendered from `app/app_metadata.dart`.
+(order must stay in sync). Imports use the simplified `features/features.dart` facade.
 
 ---
 
@@ -145,6 +165,7 @@ support; Privacy Policy is a legal page rendered from `app/app_metadata.dart`.
 | widgets | `searchable_collection_view.dart` | reusable async-list + search scaffold (loading / error+retry / empty / no-matches) |
 | widgets | `status_views.dart` | `LoadingView`, `ErrorRetryView`, `EmptyStateView`, `SearchField`, `NumberedListTile` |
 | widgets | `dialog_views.dart` | `showWordTypeDefinitionDialog`, `showMessageDialog` |
+| facade | `core.dart` | Exports all utilities and widgets in one entry point |
 
 Grammar-tag conventions used app-wide (see `text_utils.dart`):
 tags are parenthesised, e.g. `This (det) is (vb) ...`; `normalizeTagWord` uppercases,
@@ -197,16 +218,16 @@ and the copy:
 * structure → `readDictionarySentencesContextTagged()` (tags retained)
 * sentence → `readDictionarySentencesSource()` (tags stripped)
 
-### 7.4 help/ — static documentation sections (`_buildSection`).
+### 7.4 help/ — searchable in-app documentation
+* `presentation/help_tab.dart` — structured sections covering study workflows, games,
+  grammar, search, scoring, data recovery, and privacy, with real-time keyword filtering.
 
-### 7.5 information/ — static page + `package_info_plus` (version/platform), disposed in `dispose()`.
+### 7.5 information/ — support & submissions grouping
+* `presentation/information_tab.dart` — groups Contact Us and Submissions via sub-tabs.
 
 ### 7.5b privacy/ — static legal page
 * `presentation/privacy_policy_tab.dart` — `PrivacyPolicyTab`: the policy body,
-  the warranty disclaimer and the source link. It takes the app name and package
-  as constructor parameters (defaults come from `app/app_metadata.dart`, so the
-  feature never imports `app/`) and can build its own `Scaffold` for a pushed
-  route, or embed with `usePageScaffold: false` under the home tab bar.
+  the warranty disclaimer and the source link, backed by `privacy_kit.dart`.
 
 ### 7.6 contact/ — the only network module
 * `domain/contact_rules.dart` — validation (name ≥2, question ≥5, email regex),
@@ -232,6 +253,7 @@ and the copy:
 | Schema-version gate instead of migration code | data layer |
 | Best-effort recovery, silent fallback | legacy Hive migration, prebuilt restore |
 | `mounted` guards on every async `setState` | all stateful widgets |
+| Layer facades | `core/core.dart`, `data/data.dart`, `features/features.dart` |
 
 ---
 

@@ -90,7 +90,7 @@ class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
   }
 
   Widget _buildNoInformationMessage() {
-    return const Center(child: Text('No inquiries avalible'));
+    return const Center(child: Text('No inquiries available'));
   }
 
   Widget _buildSubmissionCard({
