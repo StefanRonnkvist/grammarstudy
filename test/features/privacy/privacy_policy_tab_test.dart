@@ -221,6 +221,129 @@ void main() {
     expect(projects.first.appName, equals('Grammar Study'));
     expect(projects.first.packageName, equals('com.stefanronnkvist.paid.grammarstudy'));
   });
+
+  test('resolvePrivacyTextUri normalizes URLs with spaces and shorthand', () {
+    expect(
+      resolvePrivacyTextUri('http://stefanronnkvist privacy text.txt').toString(),
+      'https://stefanronnkvist.com/privacy%20text.txt',
+    );
+    expect(
+      resolvePrivacyTextUri('http://stefanronnkvist').toString(),
+      'https://stefanronnkvist.com/privacy%20text.txt',
+    );
+    expect(
+      resolvePrivacyTextUri('http://stefanronnkvist.com/privacy text.txt').toString(),
+      'http://stefanronnkvist.com/privacy%20text.txt',
+    );
+    expect(
+      resolvePrivacyTextUri('https://stefanronnkvist.com/privacy%20text.txt').toString(),
+      'https://stefanronnkvist.com/privacy%20text.txt',
+    );
+  });
+
+  test('parsePrivacyText extracts title, projects, and sections from single source text', () {
+    const raw = '''\uFEFF<title>Custom Privacy and Warranty</title>
+<title>Projects</title><description>
+Custom projects text for single source changes</description> 
+<title>First Custom Section</title><description>
+Description of the first section.</description>
+<title>Second Custom Section</title><description>
+Description of the second section.</description>''';
+
+    final doc = parsePrivacyText(raw);
+    expect(doc.title, 'Custom Privacy and Warranty');
+    expect(doc.projectsTitle, 'Projects');
+    expect(doc.projectsDescription, 'Custom projects text for single source changes');
+    expect(doc.sections, hasLength(2));
+    expect(doc.sections[0].title, 'First Custom Section');
+    expect(doc.sections[0].description, 'Description of the first section.');
+    expect(doc.sections[1].title, 'Second Custom Section');
+    expect(doc.sections[1].description, 'Description of the second section.');
+  });
+
+  test('parsePrivacyText falls back to defaults on malformed input', () {
+    final doc = parsePrivacyText('no tags here');
+    expect(doc.title, defaultPrivacyPolicyTitle);
+    expect(doc.projectsTitle, defaultProjectsTitle);
+    expect(doc.sections, equals(privacyPolicySections));
+  });
+
+  test('fetchPrivacyText fetches remote text from single source endpoint', () async {
+    const remoteContent = '''<title>Remote Policy Title</title>
+<title>Projects</title><description>Remote projects description</description>
+<title>Remote Section</title><description>Remote section body text.</description>''';
+
+    final client = MockClient((request) async {
+      return http.Response(remoteContent, 200);
+    });
+
+    final doc = await fetchPrivacyText(client: client);
+    expect(doc.title, 'Remote Policy Title');
+    expect(doc.projectsDescription, 'Remote projects description');
+    expect(doc.sections, hasLength(1));
+    expect(doc.sections.first.title, 'Remote Section');
+    expect(doc.sections.first.description, 'Remote section body text.');
+  });
+
+  test('fetchPrivacyText falls back to bundled asset when remote fails', () async {
+    const bundledContent = '''<title>Bundled Policy Title</title>
+<title>Projects</title><description>Bundled projects description</description>
+<title>Bundled Section</title><description>Bundled section body text.</description>''';
+
+    final mockBundle = _TestAssetBundle({
+      privacyTextAssetPath: bundledContent,
+    });
+
+    final client = MockClient((request) async {
+      throw Exception('Network error');
+    });
+
+    final doc = await fetchPrivacyText(client: client, bundle: mockBundle);
+    expect(doc.title, 'Bundled Policy Title');
+    expect(doc.projectsDescription, 'Bundled projects description');
+    expect(doc.sections.first.title, 'Bundled Section');
+  });
+
+  test('PrivacyKit exposes single source privacy text configuration', () {
+    expect(PrivacyKit.privacyTextUrl, defaultPrivacyTextUrl);
+    PrivacyKit.privacyTextUrl = 'http://stefanronnkvist.com/privacy%20text.txt';
+    expect(PrivacyKit.privacyTextUrl, 'http://stefanronnkvist.com/privacy%20text.txt');
+    expect(PrivacyKit.defaultDocument.title, defaultPrivacyPolicyTitle);
+  });
+
+  testWidgets('PrivacyPolicyTab renders single-source remote privacy text', (
+    tester,
+  ) async {
+    const remotePolicy = '''<title>Single Source Policy Title</title>
+<title>Projects</title><description>Single source projects description</description>
+<title>Single Source Section</title><description>Single source content body.</description>''';
+
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('.csv')) {
+        return http.Response(
+          'developer,app_name,package_name,version_number,build_date\n'
+          'Stefan Ronnkvist,Grammar Study,com.stefanronnkvist.paid.grammarstudy,1.0.72,01/01/2030\n',
+          200,
+        );
+      }
+      return http.Response(remotePolicy, 200);
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PrivacyPolicyTab(
+          client: client,
+          effectiveDate: '01/01/2030',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Single Source Policy Title'), findsOneWidget);
+    expect(find.text('Single source projects description'), findsOneWidget);
+    expect(find.text('Single Source Section'), findsOneWidget);
+    expect(find.text('Single source content body.'), findsOneWidget);
+  });
 }
 
 class _TestAssetBundle extends CachingAssetBundle {

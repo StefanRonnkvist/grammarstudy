@@ -4,8 +4,8 @@
 //
 // This single file holds everything the privacy policy feature needs: the
 // build-stamped app identity, the startup app-data report, the hosted CSV
-// project table, and the Policy screen. Drop it into another Flutter app and
-// wire up the entry points at the bottom of this file.
+// project table, the single-source privacy text, and the Policy screen. Drop
+// it into another Flutter app and wire up the entry points at the bottom of this file.
 //
 // REQUIREMENTS
 //   pubspec.yaml dependencies:
@@ -101,6 +101,8 @@ String _versionNumber = _envVersionNumber.isNotEmpty
     ? _envVersionNumber
     : (_envVersion.isNotEmpty ? _envVersion : _envAppVersion);
 bool _privacyVariablesCaptured = false;
+String _privacyTextUrl = '';
+PrivacyPolicyDocument? _cachedPolicyDocument;
 
 /// Formats [dt] as MM/DD/YYYY to match the build and CSV date format.
 String _formatDate(DateTime dt) {
@@ -273,6 +275,8 @@ Future<void> capturePrivacyVariables({
 /// Resets privacy variables to their initial state, useful in tests.
 void resetPrivacyVariablesForTesting() {
   _privacyVariablesCaptured = false;
+  _cachedPolicyDocument = null;
+  _privacyTextUrl = '';
   _appDeveloper = _envDeveloper;
   _appDisplayName = _envAppName;
   _appPackageName = _envPackageName;
@@ -551,8 +555,27 @@ List<List<String>> parseCsv(String csv) {
 }
 
 // =============================================================================
-// 5. Policy content
+// 5. Policy content (single source text)
 // =============================================================================
+
+/// The default hosted single source for privacy policy text.
+const defaultPrivacyTextUrl = 'https://stefanronnkvist.com/privacy%20text.txt';
+
+/// Alias for [defaultPrivacyTextUrl].
+const privacyTextUrl = defaultPrivacyTextUrl;
+
+/// The bundled fallback copy of the privacy policy text.
+const privacyTextAssetPath = 'assets/privacy text.txt';
+
+/// Default title for the privacy policy page.
+const defaultPrivacyPolicyTitle = 'Privacy Policy and Warranty';
+
+/// Default title for the projects section.
+const defaultProjectsTitle = 'Projects';
+
+/// Default description for the projects section.
+const defaultProjectsDescription =
+    'This policy applies to each of the following projects, read from the published app.';
 
 /// Immutable content for one titled section of the privacy policy.
 class PrivacySection {
@@ -563,6 +586,21 @@ class PrivacySection {
 
   /// Alias for [description] for backwards compatibility.
   String get body => description;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PrivacySection &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          description == other.description;
+
+  @override
+  int get hashCode => Object.hash(title, description);
+
+  @override
+  String toString() =>
+      'PrivacySection(title: $title, description: $description)';
 }
 
 /// The policy body, in display order.
@@ -614,60 +652,288 @@ const privacyPolicySections = <PrivacySection>[
   ),
 ];
 
+/// Complete privacy policy document loaded from single source text.
+class PrivacyPolicyDocument {
+  const PrivacyPolicyDocument({
+    this.title = defaultPrivacyPolicyTitle,
+    this.projectsTitle = defaultProjectsTitle,
+    this.projectsDescription = defaultProjectsDescription,
+    this.sections = privacyPolicySections,
+  });
+
+  /// The main heading of the privacy policy.
+  final String title;
+
+  /// The heading of the projects section.
+  final String projectsTitle;
+
+  /// Introductory text for the projects section.
+  final String projectsDescription;
+
+  /// The policy sections in display order.
+  final List<PrivacySection> sections;
+}
+
+/// Resolves and normalizes a privacy text URL or shorthand into a valid [Uri].
+Uri resolvePrivacyTextUri(String rawUrl) {
+  var url = rawUrl.trim();
+  if (url.startsWith('http://stefanronnkvist ') ||
+      url.startsWith('http://stefanronnkvist/')) {
+    url = url.replaceFirst(
+      RegExp(r'^http://stefanronnkvist[ /]'),
+      'https://stefanronnkvist.com/',
+    );
+  } else if (url.startsWith('https://stefanronnkvist ') ||
+      url.startsWith('https://stefanronnkvist/')) {
+    url = url.replaceFirst(
+      RegExp(r'^https://stefanronnkvist[ /]'),
+      'https://stefanronnkvist.com/',
+    );
+  } else if (url == 'http://stefanronnkvist' ||
+      url == 'https://stefanronnkvist') {
+    url = 'https://stefanronnkvist.com/privacy%20text.txt';
+  }
+
+  if (!url.contains('/') || url == 'https://stefanronnkvist.com') {
+    url = '$url/privacy%20text.txt';
+  } else if (!url.endsWith('.txt')) {
+    if (!url.endsWith('/')) url = '$url/';
+    url = '${url}privacy%20text.txt';
+  }
+
+  if (url.contains(' ')) {
+    url = url.replaceAll(' ', '%20');
+  }
+
+  return Uri.parse(url);
+}
+
+/// Parses single-source privacy text format containing `<title>` and
+/// optional `<description>` tags into a [PrivacyPolicyDocument].
+PrivacyPolicyDocument parsePrivacyText(String rawText) =>
+    _parsePrivacyTextImpl(rawText);
+
+PrivacyPolicyDocument _parsePrivacyTextImpl(String rawText) {
+  var text = rawText;
+  if (text.startsWith('\uFEFF')) {
+    text = text.substring(1);
+  }
+
+  final regex = RegExp(
+    r'<title\s*>(.*?)</title\s*>(?:\s*<description\s*>(.*?)</description\s*>)?',
+    dotAll: true,
+    caseSensitive: false,
+  );
+
+  final matches = regex.allMatches(text).toList();
+  if (matches.isEmpty) {
+    return const PrivacyPolicyDocument();
+  }
+
+  String documentTitle = defaultPrivacyPolicyTitle;
+  String projectsTitle = defaultProjectsTitle;
+  String projectsDescription = defaultProjectsDescription;
+  final sections = <PrivacySection>[];
+
+  for (var i = 0; i < matches.length; i++) {
+    final m = matches[i];
+    final title = m.group(1)?.trim() ?? '';
+    final description = m.group(2)?.trim() ?? '';
+
+    if (title.isEmpty) continue;
+
+    final lower = title.toLowerCase();
+
+    // Check if this is the main document header
+    if (i == 0 && (description.isEmpty || lower.contains('privacy policy'))) {
+      documentTitle = title;
+      continue;
+    }
+
+    // Check if this is the projects section header
+    if (lower == 'projects') {
+      projectsTitle = title;
+      if (description.isNotEmpty) {
+        projectsDescription = description;
+      }
+      continue;
+    }
+
+    // Otherwise, it is a privacy policy section
+    sections.add(PrivacySection(title: title, description: description));
+  }
+
+  return PrivacyPolicyDocument(
+    title: documentTitle.isNotEmpty ? documentTitle : defaultPrivacyPolicyTitle,
+    projectsTitle:
+        projectsTitle.isNotEmpty ? projectsTitle : defaultProjectsTitle,
+    projectsDescription: projectsDescription.isNotEmpty
+        ? projectsDescription
+        : defaultProjectsDescription,
+    sections: sections.isNotEmpty ? sections : privacyPolicySections,
+  );
+}
+
+/// Fetches the single source privacy policy document from [url] (defaults to
+/// [privacyTextUrl]), falling back to the bundled copy and defaults on failure.
+Future<PrivacyPolicyDocument> fetchPrivacyText({
+  http.Client? client,
+  AssetBundle? bundle,
+  String? url,
+}) =>
+    _fetchPrivacyTextImpl(client: client, bundle: bundle, url: url);
+
+Future<PrivacyPolicyDocument> _fetchPrivacyTextImpl({
+  http.Client? client,
+  AssetBundle? bundle,
+  String? url,
+}) async {
+  final targetUri = resolvePrivacyTextUri(
+    url ??
+        (_privacyTextUrl.isNotEmpty ? _privacyTextUrl : defaultPrivacyTextUrl),
+  );
+  final httpClient = client ?? http.Client();
+
+  try {
+    final response = await httpClient
+        .get(targetUri)
+        .timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 200) {
+      final body = utf8.decode(response.bodyBytes, allowMalformed: true);
+      if (body.contains('<title>')) {
+        final doc = _parsePrivacyTextImpl(body);
+        if (doc.sections.isNotEmpty) {
+          _cachedPolicyDocument = doc;
+          return doc;
+        }
+      }
+    }
+  } catch (_) {
+    // Network or format error: fall through to bundled fallback
+  } finally {
+    if (client == null) httpClient.close();
+  }
+
+  // Fallback 1: Bundled asset
+  try {
+    final assetString =
+        await (bundle ?? rootBundle).loadString(privacyTextAssetPath);
+    if (assetString.contains('<title>')) {
+      final doc = _parsePrivacyTextImpl(assetString);
+      if (doc.sections.isNotEmpty) {
+        _cachedPolicyDocument = doc;
+        return doc;
+      }
+    }
+  } catch (_) {
+    // Asset load failed: fall through to in-memory fallback
+  }
+
+  // Fallback 2: Default in-memory document
+  return _cachedPolicyDocument ?? const PrivacyPolicyDocument();
+}
+
 
 
 // =============================================================================
 // 6. Policy tab
 // =============================================================================
 
-/// Displays the complete privacy policy as a centered list of sections.
-class PrivacyTab extends StatelessWidget {
+/// Displays the complete privacy policy, backed by the hosted single-source
+/// privacy text document.
+class PrivacyTab extends StatefulWidget {
   const PrivacyTab({super.key, this.client, this.bundle});
 
   final http.Client? client;
   final AssetBundle? bundle;
 
   @override
+  State<PrivacyTab> createState() => _PrivacyTabState();
+}
+
+class _PrivacyTabState extends State<PrivacyTab> {
+  late Future<PrivacyPolicyDocument> _documentFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _documentFuture = fetchPrivacyText(
+      client: widget.client,
+      bundle: widget.bundle,
+    );
+  }
+
+  @override
+  void didUpdateWidget(PrivacyTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.client != widget.client || oldWidget.bundle != widget.bundle) {
+      _documentFuture = fetchPrivacyText(
+        client: widget.client,
+        bundle: widget.bundle,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: SingleChildScrollView(
-        key: const ValueKey('privacy-policy-panel'),
-        padding: const EdgeInsets.all(24),
-        child: Center(
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 780),
-            padding: const EdgeInsets.all(36),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAF8),
-              border: Border.all(color: const Color(0xFFD7DED9)),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Privacy Policy and Warranty',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontFamily: 'Georgia',
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                  ),
+    return FutureBuilder<PrivacyPolicyDocument>(
+      future: _documentFuture,
+      initialData: _cachedPolicyDocument ?? const PrivacyPolicyDocument(),
+      builder: (context, snapshot) {
+        final doc = snapshot.data ??
+            _cachedPolicyDocument ??
+            const PrivacyPolicyDocument();
+
+        return Material(
+          type: MaterialType.transparency,
+          child: SingleChildScrollView(
+            key: const ValueKey('privacy-policy-panel'),
+            padding: const EdgeInsets.all(24),
+            child: Center(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 780),
+                padding: const EdgeInsets.all(36),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAF8),
+                  border: Border.all(color: const Color(0xFFD7DED9)),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                const SizedBox(height: 8),
-                _CurrentAppMetadata(client: client, bundle: bundle),
-                const SizedBox(height: 28),
-                _ProjectsSection(client: client, bundle: bundle),
-                const SizedBox(height: 22),
-                for (final section in privacyPolicySections) ...[
-                  _PrivacySectionRow(section: section),
-                  const SizedBox(height: 22),
-                ],
-              ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      doc.title,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontFamily: 'Georgia',
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _CurrentAppMetadata(
+                      client: widget.client,
+                      bundle: widget.bundle,
+                    ),
+                    const SizedBox(height: 28),
+                    _ProjectsSection(
+                      client: widget.client,
+                      bundle: widget.bundle,
+                      title: doc.projectsTitle,
+                      description: doc.projectsDescription,
+                    ),
+                    const SizedBox(height: 22),
+                    for (final section in doc.sections) ...[
+                      _PrivacySectionRow(section: section),
+                      const SizedBox(height: 22),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -803,10 +1069,17 @@ class _PrivacySectionRow extends StatelessWidget {
 /// loads, and if it fails, the section still renders its heading so the policy
 /// reads continuously; the failure case offers a retry instead of an empty gap.
 class _ProjectsSection extends StatefulWidget {
-  const _ProjectsSection({this.client, this.bundle});
+  const _ProjectsSection({
+    this.client,
+    this.bundle,
+    this.title = defaultProjectsTitle,
+    this.description = defaultProjectsDescription,
+  });
 
   final http.Client? client;
   final AssetBundle? bundle;
+  final String title;
+  final String description;
 
   @override
   State<_ProjectsSection> createState() => _ProjectsSectionState();
@@ -824,6 +1097,17 @@ class _ProjectsSectionState extends State<_ProjectsSection> {
     );
   }
 
+  @override
+  void didUpdateWidget(_ProjectsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.client != widget.client || oldWidget.bundle != widget.bundle) {
+      _projects = fetchProjects(
+        client: widget.client,
+        bundle: widget.bundle,
+      );
+    }
+  }
+
   void _retry() {
     setState(() => _projects = fetchProjects(
           client: widget.client,
@@ -836,9 +1120,9 @@ class _ProjectsSectionState extends State<_ProjectsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Projects',
-          style: TextStyle(
+        Text(
+          widget.title,
+          style: const TextStyle(
             color: Color(0xFF17211B),
             fontFamily: 'Georgia',
             fontWeight: FontWeight.w600,
@@ -846,9 +1130,8 @@ class _ProjectsSectionState extends State<_ProjectsSection> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'This policy applies to each of the following projects, read from the '
-          'published app table.',
+        Text(
+          widget.description,
         ),
         const SizedBox(height: 12),
         FutureBuilder<List<ProjectEntry>>(
@@ -1038,6 +1321,27 @@ abstract final class PrivacyKit {
   /// returned future is intentionally not awaited so startup never waits on it.
   static Future<bool> reportAppData({http.Client? client}) =>
       postAppData(client: client);
+
+  /// Single-source privacy text URL.
+  static String get privacyTextUrl =>
+      _privacyTextUrl.isNotEmpty ? _privacyTextUrl : defaultPrivacyTextUrl;
+  static set privacyTextUrl(String value) => _privacyTextUrl = value;
+
+  /// Loads the privacy policy document from the single source endpoint.
+  static Future<PrivacyPolicyDocument> fetchPrivacyText({
+    http.Client? client,
+    AssetBundle? bundle,
+    String? url,
+  }) =>
+      _fetchPrivacyTextImpl(client: client, bundle: bundle, url: url);
+
+  /// Parses raw privacy text containing `<title>` and `<description>` tags.
+  static PrivacyPolicyDocument parsePrivacyText(String rawText) =>
+      _parsePrivacyTextImpl(rawText);
+
+  /// Default in-memory policy document.
+  static PrivacyPolicyDocument get defaultDocument =>
+      const PrivacyPolicyDocument();
 
   /// The Policy screen as a self-contained scaffold.
   static Widget screen({http.Client? client, AssetBundle? bundle}) =>
