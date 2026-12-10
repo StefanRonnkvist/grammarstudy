@@ -67,7 +67,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Submission #1'), findsOneWidget);
-    expect(find.textContaining('Thanks for the app'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is RichText &&
+            widget.text.toPlainText().contains('Thanks for the app'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows retry and retries after a remote request fails', (
@@ -106,6 +113,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(requestCount, 2);
-    expect(find.textContaining('Recovered after retry'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is RichText &&
+            widget.text.toPlainText().contains('Recovered after retry'),
+      ),
+      findsOneWidget,
+    );
   });
 }
