@@ -33,10 +33,10 @@ STUDY YOUR WAY
 - Work on phones, tablets, and larger screens
 - Check loaded data counts and restore the bundled database
 
-SUPPORT AND PRIVACY
+SUPPORT
 
-Use Contact Us in the Information tab to send questions, corrections, or suggestions. The form sends your name, return email, message, and diagnostics: package, version, build, platform, layout, orientation, and submission time. Submissions loads a remote CSV for this app. Both need an internet connection; reference and games do not. The app includes no advertising or analytics.
+Use Contact Us in the Information tab to send questions, corrections, or suggestions. When submitted, the form sends your name, return email, message, and app diagnostics (package, version, build, platform, layout, orientation, and submission time). Submissions fetches a remote CSV and filters it for this app. These two features require internet; study and games work offline. Network requests occur only when you use these features. The app includes no advertising or analytics.
 
-The Help tab explains study areas, game controls, themes, and data recovery. The Privacy Policy tab shows single-source policy terms, warranty details, app version, and covered projects with bundled offline fallback.
+The Help tab explains all six study areas, game controls, themes, data recovery, and offline use.
 
 Grammar content and reference app data ship with the app for offline use. Your theme and selected grammar category are saved on your device; game rounds and scores are not saved between sessions. On web, saved preferences depend on browser storage.

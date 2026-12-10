@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/status_views.dart';
 
 /// Presents structured in-app guidance for every study area, game control,
-/// preferences, database diagnostics, and privacy principles.
+/// preferences, database diagnostics, and offline use.
 class HelpTab extends StatefulWidget {
   const HelpTab({super.key});
 
@@ -26,8 +26,8 @@ class _HelpTabState extends State<HelpTab> {
       title: 'Getting Started',
       icon: Icons.explore_outlined,
       body:
-          'Grammar Study organizes grammar learning into seven primary areas: '
-          'Games, Grammar, Structure, Sentence, Help, Information, and Privacy Policy.\n\n'
+          'Grammar Study organizes grammar learning into six primary areas: '
+          'Games, Grammar, Structure, Sentence, Help, and Information.\n\n'
           'A proven study path is:\n'
           '1. Start in Grammar: select a category (such as Noun, Verb, Adjective, or Preposition), '
           'review its linguistic definition, and explore the list of vocabulary values.\n'
@@ -96,26 +96,12 @@ class _HelpTabState extends State<HelpTab> {
       icon: Icons.info_outline,
       body:
           'The Information tab connects you to support and community submissions:\n\n'
-          '• Contact Us: Submit questions, corrections, or suggestions directly to the author. The form automatically '
-          'attaches anonymous diagnostic details (package name, version, build number, platform, screen layout, '
-          'orientation, and timestamp) to facilitate rapid debugging and resolution.\n'
-          '• Submissions: Loads remote project entries and community submissions associated with this app from the server registry, '
-          'rendered in a responsive data table on wider screens or stacked cards on mobile displays.\n\n'
+          '• Contact Us: Submit questions, corrections, or suggestions directly to the author. When you send the form, '
+          'it includes the name and email you provide plus app diagnostics (package name, version, build number, '
+          'platform, screen layout, orientation, and timestamp) to help investigate the request.\n'
+          '• Submissions: Fetches the latest remote CSV and shows entries associated with this app. If the request fails, '
+          'check your connection and use Retry to load it again.\n\n'
           'Both features require an active internet connection; all reference and game features continue to work offline.',
-    ),
-    (
-      title: 'Privacy Policy',
-      icon: Icons.policy_outlined,
-      body:
-          'The Privacy Policy tab outlines the legal terms, warranty disclaimer, app identity, version number, '
-          'and directory of projects covered under the policy. Legal text is powered by a hosted single-source '
-          'document (http://stefanronnkvist.com/privacy%20text.txt), ensuring all policy updates and terms remain '
-          'synchronized across deployments from a single source of truth.\n\n'
-          'The app also incorporates bundled offline fallback copies (assets/privacy text.txt and assets/appdata.csv) '
-          'so complete policy terms and project registries remain instantly readable even without network access. '
-          'Study content, user theme preferences, and saved category selections stay strictly on your local device. '
-          'No personal information is collected unless you voluntarily submit a message via Contact Us, and no '
-          'third-party analytics or ad trackers are embedded.',
     ),
     (
       title: 'Theme And Preferences',
@@ -144,10 +130,9 @@ class _HelpTabState extends State<HelpTab> {
           'Grammar Study is engineered from the ground up as an offline-first learning tool. The complete grammar dictionary, '
           'category definitions, thousands of sentence examples, and all three interactive game engines are packaged directly '
           'into the application binary.\n\n'
-          'Internet access is used strictly on demand when submitting the Contact Us form, fetching remote Submissions, '
-          'or refreshing the hosted single-source privacy text and project registry. When offline, bundled fallback assets '
-          '(assets/privacy text.txt and assets/appdata.csv) ensure uninterrupted access. No background analytic beacons '
-          'or advertising networks are used.',
+          'Internet access is used only when you submit the Contact Us form or open/retry Submissions. Contact Us sends '
+          'the name and email you enter, your question, and app diagnostics to the support server. No background requests, '
+          'analytics, or advertising networks are used.',
     ),
     (
       title: 'Study Tips',
@@ -188,7 +173,7 @@ class _HelpTabState extends State<HelpTab> {
             const SizedBox(height: 6),
             Text(
               'Comprehensive guidance for navigating study areas, game mechanics, '
-              'scoring, settings, data recovery, and offline privacy.',
+              'scoring, settings, data recovery, and offline use.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),

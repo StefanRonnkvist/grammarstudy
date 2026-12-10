@@ -16,7 +16,6 @@ class HomeTabView extends StatelessWidget {
         SentenceTab(),
         HelpTab(),
         InformationTab(),
-        PrivacyPolicyTab(usePageScaffold: false, showHeading: false),
       ],
     );
   }

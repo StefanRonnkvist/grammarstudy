@@ -1,4 +1,4 @@
-/// The seven top-level areas, in display order.
+/// The six top-level areas, in display order.
 library;
 
 const List<String> homeTabLabels = [
@@ -8,5 +8,4 @@ const List<String> homeTabLabels = [
   'Sentence',
   'Help',
   'Information',
-  'Privacy Policy',
 ];

@@ -7,7 +7,6 @@ import 'package:grammarstudy/features/games/presentation/games_tab.dart';
 import 'package:grammarstudy/features/grammar/presentation/grammar_tab.dart';
 import 'package:grammarstudy/features/help/presentation/help_tab.dart';
 import 'package:grammarstudy/features/information/presentation/information_tab.dart';
-import 'package:grammarstudy/features/privacy/presentation/privacy_policy_tab.dart';
 import 'package:grammarstudy/features/sentence/presentation/sentence_tab.dart';
 import 'package:grammarstudy/features/structure/presentation/structure_tab.dart';
 
@@ -54,7 +53,7 @@ void main() {
   }
 
   group('homeTabLabels', () {
-    test('lists the seven areas in display order', () {
+    test('lists the six areas in display order', () {
       expect(homeTabLabels, [
         'Games',
         'Grammar',
@@ -62,7 +61,6 @@ void main() {
         'Sentence',
         'Help',
         'Information',
-        'Privacy Policy',
       ]);
     });
   });
@@ -186,7 +184,6 @@ void main() {
       await openTab('Sentence', SentenceTab);
       await openTab('Help', HelpTab);
       await openTab('Information', InformationTab);
-      await openTab('Privacy Policy', PrivacyPolicyTab);
     });
   });
 

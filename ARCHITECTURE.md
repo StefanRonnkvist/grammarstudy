@@ -1,7 +1,7 @@
 # Grammar Study — Architecture & Logic Map
 
-Flutter study app: local (Hive) grammar database + 7 top-level study areas + 3 mini-games
-+ a contact/submissions module. No server state; everything is seeded from bundled assets.
+Flutter study app: local (Hive) grammar database + 6 top-level study areas + 3 mini-games
++ on-demand contact/submissions. Study data is seeded from bundled assets; network requests are not part of startup.
 
 ---
 
@@ -32,7 +32,6 @@ lib/
     ├── grammar/                 Category browsing, definitions, value matching
     ├── help/                    Interactive searchable in-app user guide
     ├── information/             Contact and submissions grouping
-    ├── privacy/                 Single-source privacy policy, portable privacy kit, and warranty tab
     ├── sentence/                Plain sentence reference
     └── structure/               Tagged sentence reference
 ```
@@ -221,28 +220,25 @@ and the copy:
 
 ### 7.4 help/ — searchable in-app documentation
 * `presentation/help_tab.dart` — structured sections covering study workflows, games,
-  grammar, search, scoring, data recovery, and privacy, with real-time keyword filtering.
+  grammar, search, scoring, data recovery, and offline use, with real-time keyword filtering.
 
 ### 7.5 information/ — support & submissions grouping
 * `presentation/information_tab.dart` — groups Contact Us and Submissions via sub-tabs.
 
-### 7.5b privacy/ — single-source privacy policy
-* `presentation/privacy_policy_tab.dart` — `PrivacyPolicyTab`: the policy body,
-  the warranty disclaimer and the source link, backed by `privacy_kit.dart`.
-* `privacy_kit.dart` — portable, single-source privacy module. Fetches hosted policy
-  text (`privacy text.txt`) for centralized updates across deployments, with bundled
-  offline fallback (`assets/privacy text.txt` and `assets/appdata.csv`).
 
-### 7.6 contact/ — the only network module
+
+### 7.6 contact/ — on-demand network features
 * `domain/contact_rules.dart` — validation (name ≥2, question ≥5, email regex),
   `formatArtifactVersion`, `contactLayoutName(width)`.
 * `domain/contact_response.dart` — response summary, error message, 200-char body cap.
 * `domain/submissions_csv.dart` — RFC-style CSV parser (`parseSubmissionsCsv` with
   quoted-field/escaped-quote support), `buildSubmissionsTable`, fixed headers.
 * `presentation/contact_page.dart` — form + HTTP POST (`_sendContactRequest`),
-  progress state, server response rendering, disposal of the debounce controller.
-* `presentation/submissions_csv_page.dart` — loads a CSV asset, renders as a wide
-  table or stacked cards depending on width (`SubmissionsCsvCardsView`).
+  request timeout, progress state, server response rendering, and controller disposal.
+* `presentation/submissions_csv_page.dart` — fetches the remote submissions CSV
+  on demand, filters it for the installed package, and renders cards using the
+  shared loading, empty, and retryable-error states (`SubmissionsCsvCardsView`).
+* Contact Us and Submissions are the only features performing network requests; neither runs during startup.
 
 ---
 
@@ -262,6 +258,10 @@ and the copy:
 ---
 
 ## 9. Runtime data flow (request/response)
+
+On-demand internet traffic is limited to Contact Us (POST to `contact.php`) and
+Submissions (GET from `submissions.csv`). Both operations have bounded timeouts;
+Submissions displays a retry action after failure. Neither request is part of startup.
 
 ```
 Widget (tab)

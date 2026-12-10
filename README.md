@@ -1,6 +1,6 @@
 # Grammar Study
 
-Current version: **1.0.82+84** (the `version` field of `pubspec.yaml`).
+Current version: **1.0.83+85** (the `version` field of `pubspec.yaml`).
 
 Grammar Study is a Flutter grammar reference and practice app. It combines categorized vocabulary, definitions, tagged sentence structures, plain examples, and three interactive games. Study content ships with the app, so reference and game features work without a continuous internet connection.
 
@@ -13,9 +13,9 @@ Grammar Study is a Flutter grammar reference and practice app. It combines categ
 - **Grammar tab** - Browse grammar categories and their definitions and values, search as you type, and open sentences matching a value. Matching examples switch between plain and tagged text.
 - **Structure tab** - Search tagged sentence examples.
 - **Sentence tab** - Search the same sentence collection without grammar tags.
-- **Help tab** - Read comprehensive guidance for navigation, game controls and scoring rules, category search, theme selection, diagnostics, database recovery, and offline privacy principles. Includes instant keyword search across all guide sections.
-- **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions shows remote entries associated with this app.
-- **Privacy Policy tab** - Read the app's privacy policy and warranty disclaimer, current application version and identity details, and the directory of projects covered by the policy. Powered by hosted single-source policy text (`http://stefanronnkvist.com/privacy%20text.txt`) with bundled offline fallbacks (`assets/privacy text.txt` and `assets/appdata.csv`).
+- **Help tab** - Read comprehensive guidance for navigation, game controls and scoring rules, category search, theme selection, diagnostics, database recovery, and offline use. Includes instant keyword search across all guide sections.
+- **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions fetches remote entries associated with this app.
+
 - **Theme support** - System, light, and dark modes saved locally.
 - **Database diagnostics** - Inspect loaded grammar, sentence, and definition counts and restore the bundled database.
 - **Local study data** - Study content is bundled. Native builds restore from a bundled Hive database when possible; all platforms can rebuild from bundled exports.
@@ -33,7 +33,7 @@ Flutter runner projects are configured for Android, iOS, web, Windows, Linux, an
 
 A suggested study path is to choose a category in Grammar, read its definition and values, open matching sentences, compare plain and tagged forms, and practise in Games. Structure shows tagged examples; Sentence shows the same collection without tags. Search filters as you type and ranks entries beginning with your search first. The Help tab covers game controls, preferences, offline use, and data recovery.
 
-Theme selection (System, Light, or Dark) and the selected Grammar category are saved locally. Game rounds, progress, and running scores are not saved between sessions. Crossword scores letters once per clue per puzzle (reveals do not score); Slide scores every position on each submission; Drag scores correct placements and incorrect target drops. Grammar, definitions, examples, and games use bundled data; Contact Us and Submissions require internet access. Contact Us sends your name, return email, message, and app diagnostics (package, version/build, platform, layout, orientation, and submission time). The app includes no ads or analytics.
+Theme selection (System, Light, or Dark) and the selected Grammar category are saved locally. Game rounds, progress, and running scores are not saved between sessions. Crossword scores letters once per clue per puzzle (reveals do not score); Slide scores every position on each submission; Drag scores correct placements and incorrect target drops. Grammar, definitions, examples, and games use bundled data; Contact Us and Submissions require internet access. Contact Us sends your name, return email, message, and app diagnostics (package, version/build, platform, layout, orientation, and submission time) when you submit it. Network requests are on demand only; the app includes no ads or analytics.
 
 ## Google Play Listing
 
@@ -73,7 +73,7 @@ On Windows, `scripts/build-release.ps1` builds a versioned APK, App Bundle, or M
 
 ## Project Structure
 
-Code is organised into four clean layers so that features stay independent.
+Code is organised into a small app shell, shared core utilities, a local data layer, and focused study features.
 
 ```
 lib/
@@ -95,13 +95,10 @@ lib/
     sentence/               Plain sentence reference
     help/                   In-app guidance
     information/            Contact and submissions grouping
-    privacy/                Single-source privacy policy and warranty tab
     contact/                Support form, submissions list, and CSV parsing
 ```
 
-Each feature splits into `domain/` (pure logic and models, no Flutter
-dependency beyond types) and `presentation/` (widgets). Game rules live in
-`domain/` so they can be tested without a widget tree.
+Features with substantial business rules separate pure logic in `domain/` from Flutter UI in `presentation/`; smaller features keep their files simple. Network access is limited to on-demand Contact Us and Submissions actions. App-data persistence remains local to the study database and preferences.
 
 ## Tests
 
@@ -119,8 +116,7 @@ flutter test
 | `test/features/games/crossword/` | Placement rules, puzzle generation, cell navigation, widget behaviour |
 | `test/features/games/slide/` | Board generation, alignment evaluation, drag and snap behaviour |
 | `test/features/games/drag/` | Sentence tokenizing, round building, drop matching |
-| `test/features/contact/` | Submissions CSV parsing, package filtering, contact form validation and URL rules |
-| `test/features/privacy/` | Privacy policy tab, app identity, hosted CSV parsing, and bundled asset fallback |
+| `test/features/contact/` | Submissions CSV parsing, package filtering, contact form validation, URL rules, and remote-fetch widget behavior |
 | `test/app/home_screen_test.dart` | Tab routing, theme menu, database diagnostics, tab panes |
 
 Widget tests that render data-driven tabs use `test/helpers/test_database.dart`,
@@ -150,14 +146,14 @@ Runtime/build assets currently used:
 - `assets/db_exports/sentences_with_word_type.txt` — tagged sentence structures
 - `assets/db_exports/sentences_without_word_type.txt` — plain sentence examples
 - `assets/prebuilt_db/assets_database_v1.hive` — bundled prebuilt Hive database used for restore/seed
-- `assets/appdata.csv` — bundled snapshot of the hosted project directory covered by the privacy policy
-- `assets/privacy text.txt` — bundled snapshot of the hosted single-source privacy policy text
+
 
 ## Connectivity And Data
 
-- Grammar content and reference project data are bundled with the app. Theme and selected grammar category preferences are stored locally; on web, persistence depends on browser storage.
-- Contact Us sends the entered name, email, and question together with package, version, build, platform, layout, orientation, and submission-time diagnostics to the configured contact endpoint.
-- Submissions downloads a remote CSV and filters its entries for the current package. The Privacy Policy tab displays hosted project details and single-source policy text (`http://stefanronnkvist.com/privacy%20text.txt`), falling back to bundled data (`assets/privacy text.txt` and `assets/appdata.csv`) when offline or restricted by web CORS. Contact Us and Submissions require an internet connection; reference and game content do not.
+- Grammar categories, definitions, examples, and game data are bundled with the app. Theme and selected grammar category preferences are stored locally; on web, persistence depends on browser storage.
+- Contact Us sends the name and email you enter, your question, and app diagnostics (package, version, build, platform, layout, orientation, and submission time) to the configured contact endpoint when you submit the form.
+- Submissions fetches `https://stefanronnkvist.com/submissions.csv` and filters its entries for the current package. The CSV is not bundled, so this view requires an internet connection. Contact Us posts to the configured `contact.php` endpoint and also requires internet; reference and game content do not.
+- Network requests are initiated only when using Contact Us or opening Submissions.
 - No analytics or advertising dependencies are included.
 
 ## Developer

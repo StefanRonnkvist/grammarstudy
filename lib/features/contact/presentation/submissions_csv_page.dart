@@ -4,31 +4,33 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../core/widgets/status_views.dart';
 import '../domain/submissions_csv.dart';
 
+const String defaultSubmissionsCsvUrl =
+    'https://stefanronnkvist.com/submissions.csv';
+const Duration _submissionsRequestTimeout = Duration(seconds: 20);
+
 /// Hosts the submissions list as a full scaffold when used as a page.
-class SubmissionsCsvPage extends StatefulWidget {
+class SubmissionsCsvPage extends StatelessWidget {
   const SubmissionsCsvPage({
     super.key,
-    this.csvUrl = 'https://stefanronnkvist.com/submissions.csv',
+    this.csvUrl = defaultSubmissionsCsvUrl,
     this.showAppBar = true,
+    this.client,
   });
 
   final String csvUrl;
   final bool showAppBar;
 
-  @override
-  State<SubmissionsCsvPage> createState() => _SubmissionsCsvPageState();
-}
+  /// Optional caller-owned client, primarily useful for testing.
+  final http.Client? client;
 
-class _SubmissionsCsvPageState extends State<SubmissionsCsvPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: widget.showAppBar
-          ? AppBar(title: const Text('Submissions CSV'))
-          : null,
-      body: SubmissionsCsvCardsView(csvUrl: widget.csvUrl),
+      appBar: showAppBar ? AppBar(title: const Text('Submissions CSV')) : null,
+      body: SubmissionsCsvCardsView(csvUrl: csvUrl, client: client),
     );
   }
 }
@@ -37,10 +39,14 @@ class _SubmissionsCsvPageState extends State<SubmissionsCsvPage> {
 class SubmissionsCsvCardsView extends StatefulWidget {
   const SubmissionsCsvCardsView({
     super.key,
-    this.csvUrl = 'https://stefanronnkvist.com/submissions.csv',
+    this.csvUrl = defaultSubmissionsCsvUrl,
+    this.client,
   });
 
   final String csvUrl;
+
+  /// Optional caller-owned client, primarily useful for testing.
+  final http.Client? client;
 
   @override
   State<SubmissionsCsvCardsView> createState() =>
@@ -60,15 +66,29 @@ class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
     _tableFuture = _loadCsv();
   }
 
+  @override
+  void didUpdateWidget(covariant SubmissionsCsvCardsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.csvUrl != widget.csvUrl ||
+        oldWidget.client != widget.client) {
+      _tableFuture = _loadCsv();
+    }
+  }
+
+  void _retryLoad() {
+    setState(() {
+      _tableFuture = _loadCsv();
+    });
+  }
+
   /// Downloads and filters the CSV for the running application.
   ///
   /// Parsing and filtering live in `domain/submissions_csv.dart` so they can be
   /// tested without a network request.
   Future<SubmissionsTable> _loadCsv() async {
     final uri = Uri.parse(widget.csvUrl);
-    final response = await http
-        .get(uri)
-        .timeout(const Duration(seconds: 20));
+    final request = widget.client?.get(uri) ?? http.get(uri);
+    final response = await request.timeout(_submissionsRequestTimeout);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception('Server returned status ${response.statusCode}.');
@@ -83,14 +103,19 @@ class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
 
     final packageInfo = await PackageInfo.fromPlatform();
 
-    return buildSubmissionsTable(
-      rows,
-      currentApp: packageInfo.packageName,
-    );
+    return buildSubmissionsTable(rows, currentApp: packageInfo.packageName);
   }
 
   Widget _buildNoInformationMessage() {
-    return const Center(child: Text('No inquiries available'));
+    return const EmptyStateView(message: 'No submissions available.');
+  }
+
+  Widget _buildLoadError(Object error) {
+    return ErrorRetryView(
+      message:
+          'Could not load submissions. Check your connection and retry.\n$error',
+      onRetry: _retryLoad,
+    );
   }
 
   Widget _buildSubmissionCard({
@@ -163,41 +188,42 @@ class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
   Widget build(BuildContext context) {
     return FutureBuilder<SubmissionsTable>(
       future: _tableFuture,
-      builder: (BuildContext context, AsyncSnapshot<SubmissionsTable> snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
+      builder:
+          (BuildContext context, AsyncSnapshot<SubmissionsTable> snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-        if (snapshot.hasError) {
-          return _buildNoInformationMessage();
-        }
+            if (snapshot.hasError) {
+              return _buildLoadError(snapshot.error!);
+            }
 
-        final table = snapshot.data;
+            final table = snapshot.data;
 
-        if (table == null || table.isEmpty) {
-          return _buildNoInformationMessage();
-        }
+            if (table == null || table.isEmpty) {
+              return _buildNoInformationMessage();
+            }
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: List<Widget>.generate(table.rows.length, (int index) {
-              final List<String> row = table.rows[index];
-              return Padding(
-                padding: EdgeInsets.only(
-                  bottom: index == table.rows.length - 1 ? 0 : 10,
-                ),
-                child: _buildSubmissionCard(
-                  index: index + 1,
-                  headers: table.headers,
-                  row: row,
-                ),
-              );
-            }),
-          ),
-        );
-      },
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: List<Widget>.generate(table.rows.length, (int index) {
+                  final List<String> row = table.rows[index];
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: index == table.rows.length - 1 ? 0 : 10,
+                    ),
+                    child: _buildSubmissionCard(
+                      index: index + 1,
+                      headers: table.headers,
+                      row: row,
+                    ),
+                  );
+                }),
+              ),
+            );
+          },
     );
   }
 }

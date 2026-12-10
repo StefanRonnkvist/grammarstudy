@@ -1,5 +1,5 @@
 name: grammarstudy
-description: "Grammar Study is an offline grammar reference and practice app with categorized vocabulary, tagged sentence structures, plain examples, and three interactive games."
+description: "Grammar Study is an offline-first grammar reference and practice app with categorized vocabulary, tagged sentence structures, three games, and optional online contact and submissions."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.83+85
+version: 1.0.84+86
 
 environment:
   sdk: ^3.12.2
@@ -67,8 +67,7 @@ flutter:
     - assets/play_store_512.png
     - assets/db_exports/
     - assets/prebuilt_db/
-    - assets/appdata.csv
-    - assets/privacy text.txt
+
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -100,8 +99,9 @@ msix_config:
   display_name: Grammar Study
   publisher_display_name: Stefan Ronnkvist
   identity_name: com.stefanronnkvist.paid.grammarstudy
-  msix_version: 1.0.83.85
+  msix_version: 1.0.84.86
   logo_path: windows/runner/resources/app_icon.ico
   output_name: grammarstudy
+  # Required by the Contact Us form and remote Submissions CSV fetch.
   capabilities: internetClient
   store: false
