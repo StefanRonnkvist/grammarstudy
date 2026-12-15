@@ -35,7 +35,9 @@ class _HelpTabState extends State<HelpTab> {
           '3. Tap any example in the matches dialog to switch between natural plain text and tagged grammatical structures.\n'
           '4. Reinforce your mastery in Games: test spelling and word types in Slide, vocabulary '
           'in Crossword, and sentence syntax in Drag.\n\n'
-          'All study content is bundled locally with the app, ensuring full offline functionality without requiring an active network connection.',
+          'The bundled study database holds 12 grammar categories with about 5,500 vocabulary values, a definition for each '
+          'category, and about 5,800 example sentences in both tagged and plain form. All of it is packaged locally with '
+          'the app, ensuring full offline functionality without requiring an active network connection.',
     ),
     (
       title: 'Games Tab',
@@ -44,41 +46,43 @@ class _HelpTabState extends State<HelpTab> {
           'The Games tab offers three interactive study modes: Crossword, Slide, and Drag '
           '(the tab opens on Drag by default). Each game includes an on-screen running scoreboard '
           'tracking Correct and Incorrect actions during your active play session. Scores remain '
-          'in memory while the game screen is active and reset when the app is restarted.\n\n'
+          'in memory while the game screen stays alive and reset when the app is restarted.\n\n'
           '• Crossword: Solves dynamically generated 13×13 puzzles built from grammar vocabulary. '
           'Numbered grid cells correspond to Across and Down clues showing direction, answer length, '
-          'and grammar category. Tap any numbered cell to focus on that clue; at shared intersections, '
-          'choose which clue to solve. Type letters one-by-one. Entered letters stay blue until the entire '
-          'clue is filled, then immediately evaluate in green (correct) or red (incorrect). Scoring counts '
+          'and grammar type. Tap a cell to select its word; tapping the same cell again opens the '
+          'sentence hint for that word. At shared intersections, choose which clue to solve. '
+          'Type the letters in the input field below the grid. Entered letters stay blue until the entire '
+          'clue is filled, then evaluate in green (correct) or red (incorrect). Scoring counts '
           'each entered letter once upon first completion of each clue; re-entries or revealed letters do not '
-          'add score. Totals continue across new puzzles while the game screen remains active. Tap an active '
-          'cell or clue again to open sentence hints or optionally reveal the word. Hint provides a masked '
-          'overview of all words and types. Clear Cell clears editable letters in the active word while '
-          'preserving crossings and reveals. New Puzzle generates another unique grid.\n\n'
+          'add score. Totals continue across new puzzles while the game screen remains active. '
+          'Tap a clue in the list to view its word type and sentence hint, with the option to reveal the word. '
+          'The Hint button opens a masked overview of every word in the puzzle with its type. '
+          'Clear Cell clears editable letters in the active word while preserving crossings and reveals. '
+          'New Puzzle generates another unique grid.\n\n'
           '• Slide: Tests word formation and grammar categories. Drag vertical letter columns up or down until '
           'the target letters align with the horizontal highlight row, then tap Submit. Correct positions turn green '
-          'and lock in place, while incorrect columns remain movable. The scoreboard increments each correct and incorrect '
-          'letter position upon submission. Repeatedly tapping Submit without moving columns does not add duplicate score. '
-          'Tap the word type button to read its official definition, tap Hint for an example sentence, or select New Word '
-          'for a fresh round.\n\n'
+          'and lock in place, and incorrect columns remain movable. The scoreboard increments each correct and incorrect '
+          'letter position upon submission; moving any column resets that submission and tapping Submit again rescores '
+          'the current positions. Tap the word type label to read its official definition, tap Hint for a sentence '
+          'containing the answer, or select New Word for a fresh round.\n\n'
           '• Drag: Reconstructs tagged sentences word-by-word. Target blanks correspond to grammatical parts of speech, '
-          'color-coded with distinct palette tones. Drag word chips from the bank into the matching blanks. Correct drops '
-          'lock firmly with matching color and increment Correct score; incorrect drops flash red, increment Incorrect score, '
-          'and return the word chip to the tray to try again. Dropping outside target areas is ignored. Tap New Sentence '
-          'to practice another sentence structure.',
+          'color-coded with distinct palette tones. Drag word chips from the word list into the matching blanks. Correct drops '
+          'fix firmly with matching color and increment Correct score; incorrect drops briefly flash the unmatched targets red, '
+          'increment Incorrect score, and leave the word chip in the list to try again. Dropping outside target areas is ignored. '
+          'Tap New Sentence to practice another sentence structure.'
     ),
     (
       title: 'Grammar',
       icon: Icons.menu_book_outlined,
       body:
           'Browse parts of speech and grammatical categories via the horizontal category tabs. '
-          'When available, a comprehensive grammatical definition card appears at the top. '
+          'A definition card for the active category appears at the top of the list. '
           'The search field filters values in real time as you type, prioritizing words that start with '
           'your query at the top of the list, followed by alphabetical matches.\n\n'
           'Tap any vocabulary value to open its Matches Dialog, showing every example sentence in the study '
-          'database containing that word. Each sentence displays in natural readable text; tap it to toggle '
+          'database that contains that word. Each sentence displays in natural readable text; tap it to toggle '
           'the fully annotated grammatical structure with the matched word highlighted. Your last-selected '
-          'category is automatically remembered on your device for quick continuation.',
+          'category is automatically remembered on your device for quick continuation.'
     ),
     (
       title: 'Structure And Sentence',
@@ -96,11 +100,15 @@ class _HelpTabState extends State<HelpTab> {
       icon: Icons.info_outline,
       body:
           'The Information tab connects you to support and community submissions:\n\n'
-          '• Contact Us: Submit questions, corrections, or suggestions directly to the author. When you send the form, '
-          'it includes the name and email you provide plus app diagnostics (package name, version, build number, '
-          'platform, screen layout, orientation, and timestamp) to help investigate the request.\n'
-          '• Submissions: Fetches the latest remote CSV and shows entries associated with this app. If the request fails, '
-          'check your connection and use Retry to load it again.\n\n'
+          '• Contact Us: Submit questions, corrections, or suggestions directly to the author. The form validates your '
+          'name (at least 2 characters), a valid return email address, and your question (at least 5 characters). When '
+          'you send the form, it includes the name and email you provide plus app diagnostics (package name, app version, '
+          'build number, AAB/MSIX artifact version, platform, screen layout, orientation, and UTC timestamp) to help '
+          'investigate the request. A successful send clears only the question field so your contact details stay '
+          'available for another message. The request has a 20-second timeout.\n'
+          '• Submissions: Fetches the latest remote CSV and shows entries whose App column matches this app, as cards '
+          'with App, Version, Series, Content, and Date Time. If the request fails, check your connection and use Retry '
+          'to load it again.\n\n'
           'Both features require an active internet connection; all reference and game features continue to work offline.',
     ),
     (
@@ -117,8 +125,9 @@ class _HelpTabState extends State<HelpTab> {
       title: 'Database And Troubleshooting',
       icon: Icons.storage_outlined,
       body:
-          'Tap the storage icon in the AppBar to inspect the Database Diagnostics dialog. Here you can verify loaded record '
-          'counts for grammar types, vocabulary values, tagged sentences, plain sentences, and word definitions.\n\n'
+          'Tap the storage icon in the AppBar to inspect the Database Diagnostics dialog. Here you can verify the schema '
+          'version and loaded record counts for grammar types and values, previous-word type/value sets, plain source '
+          'sentences, tagged sentences, and word type definitions.\n\n'
           'If study data ever appears incomplete or needs a reset, tap the Restore button in the diagnostics dialog. '
           'On native platforms, this replaces the active Hive database with the bundled prebuilt snapshot; on web or in '
           'recovery scenarios, it rebuilds seamlessly from the bundled source exports.',
