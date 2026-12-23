@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/layout/responsive.dart';
 import '../../data/study_database_service.dart';
@@ -6,8 +7,14 @@ import 'home_tab_view.dart';
 import 'home_tabs.dart';
 import 'web_storage_notice.dart';
 
+/// Address opened when the Privacy tab is tapped.
+final Uri privacyPolicyUri = Uri.parse('https://privacy.stefanronnkvist.com');
+
+/// Label of the action-only tab that opens [privacyPolicyUri].
+const String privacyTabLabel = 'Privacy';
+
 /// Hosts the seven primary areas and application-wide utility actions.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.themeMode,
@@ -16,6 +23,56 @@ class HomeScreen extends StatelessWidget {
 
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  /// Opens the Privacy Policy page, optionally in [mode].
+  Future<void> _openPrivacyPolicy(BuildContext context, {LaunchMode? mode}) async {
+    var launched = false;
+    try {
+      launched = mode == null
+          ? await launchUrl(privacyPolicyUri)
+          : await launchUrl(privacyPolicyUri, mode: mode);
+    } catch (_) {
+      launched = false;
+    }
+
+    // Fallback when no handler for the default mode is registered (e.g. a
+    // platform without an external browser handler).
+    if (!launched && mode == null) {
+      try {
+        launched = await launchUrl(
+          privacyPolicyUri,
+          mode: LaunchMode.externalApplication,
+        );
+      } catch (_) {
+        launched = false;
+      }
+    }
+
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not open $privacyPolicyUri'),
+        ),
+      );
+    }
+  }
+
+  /// Handles taps on the top tab bar. The Privacy tab is an action: it opens
+  /// the privacy policy page and returns to the previously selected tab.
+  void _onTabTapped(int index, TabController controller) {
+    if (homeTabLabels[index] != privacyTabLabel) return;
+
+    final previousIndex = controller.previousIndex;
+    if (previousIndex != index && previousIndex >= 0) {
+      controller.index = previousIndex;
+    }
+    _openPrivacyPolicy(context);
+  }
 
   /// Shows loaded data counts and offers a bundled-data restore action.
   Future<void> _showDatabaseDiagnostics(BuildContext context) async {
@@ -144,8 +201,8 @@ class HomeScreen extends StatelessWidget {
             ),
             PopupMenuButton<ThemeMode>(
               tooltip: 'Theme',
-              initialValue: themeMode,
-              onSelected: onThemeModeChanged,
+              initialValue: widget.themeMode,
+              onSelected: widget.onThemeModeChanged,
               itemBuilder: (context) => const [
                 PopupMenuItem(
                   value: ThemeMode.system,
@@ -162,17 +219,25 @@ class HomeScreen extends StatelessWidget {
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(kTextTabBarHeight),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return TabBar(
-                  isScrollable: shouldUseScrollableTabs(
-                    context,
-                    homeTabLabels,
-                    constraints.maxWidth,
-                  ),
-                  tabs: [
-                    for (final label in homeTabLabels) Tab(text: label),
-                  ],
+            child: Builder(
+              // Sits below DefaultTabController so the active controller is
+              // available when a tab is tapped.
+              builder: (context) {
+                final controller = DefaultTabController.of(context);
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    return TabBar(
+                      isScrollable: shouldUseScrollableTabs(
+                        context,
+                        homeTabLabels,
+                        constraints.maxWidth,
+                      ),
+                      onTap: (index) => _onTabTapped(index, controller),
+                      tabs: [
+                        for (final label in homeTabLabels) Tab(text: label),
+                      ],
+                    );
+                  },
                 );
               },
             ),

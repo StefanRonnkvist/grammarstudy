@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:grammarstudy/app/home/home_screen.dart';
 import 'package:grammarstudy/app/home/home_tabs.dart';
 import 'package:grammarstudy/features/games/presentation/games_tab.dart';
@@ -12,12 +14,38 @@ import 'package:grammarstudy/features/structure/presentation/structure_tab.dart'
 
 import '../helpers/test_database.dart';
 
+/// Records URLs passed to url_launcher without touching any platform.
+class _RecordingUrlLauncher extends UrlLauncherPlatform {
+  _RecordingUrlLauncher(this.launchedUrls);
+
+  final List<Uri> launchedUrls;
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> canLaunch(String url) async => true;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    launchedUrls.add(Uri.parse(url));
+    return true;
+  }
+}
+
 void main() {
   // package_info_plus has no platform implementation under flutter_test, so the
   // contact form's package lookup must be stubbed on its method channel.
   const packageInfoChannel = MethodChannel(
     'dev.fluttercommunity.plus/package_info',
   );
+  final launchedUrls = <Uri>[];
+  late UrlLauncherPlatform originalUrlLauncher;
+
+  void stubUrlLauncher() {
+    originalUrlLauncher = UrlLauncherPlatform.instance;
+    UrlLauncherPlatform.instance = _RecordingUrlLauncher(launchedUrls);
+  }
 
   void stubPackageInfo() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -38,11 +66,17 @@ void main() {
   setUpAll(() async {
     await seedTestDatabase();
     stubPackageInfo();
+    stubUrlLauncher();
+  });
+
+  setUp(() {
+    launchedUrls.clear();
   });
 
   tearDownAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(packageInfoChannel, null);
+    UrlLauncherPlatform.instance = originalUrlLauncher;
     await disposeTestDatabase();
   });
 
@@ -53,7 +87,7 @@ void main() {
   }
 
   group('homeTabLabels', () {
-    test('lists the six areas in display order', () {
+    test('lists the seven areas in display order', () {
       expect(homeTabLabels, [
         'Games',
         'Grammar',
@@ -61,6 +95,7 @@ void main() {
         'Sentence',
         'Help',
         'Information',
+        'Privacy',
       ]);
     });
   });
@@ -129,6 +164,22 @@ void main() {
 
       expect(find.text('Getting Started'), findsOneWidget);
       expect(find.text('Games Tab'), findsOneWidget);
+    });
+
+    testWidgets('Privacy tab opens the privacy policy page', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(buildSubject());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Privacy'));
+      await tester.pumpAndSettle();
+
+      expect(launchedUrls, [Uri.parse('https://privacy.stefanronnkvist.com')]);
+      // The action tab stays on the previously selected Games tab.
+      expect(find.text('Crossword'), findsWidgets);
     });
 
     testWidgets('navigates back to Games after visiting another tab', (

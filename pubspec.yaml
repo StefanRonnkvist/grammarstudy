@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.87+89
+version: 1.0.88+90
 
 environment:
   sdk: ^3.12.2
@@ -38,6 +38,7 @@ dependencies:
   http: ^1.2.0
   package_info_plus: ^10.2.0
   material_ui: ^1.11.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -50,6 +51,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   msix: ^3.16.12
+  url_launcher_platform_interface: ^2.3.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -99,7 +101,7 @@ msix_config:
   display_name: Grammar Study
   publisher_display_name: Stefan Ronnkvist
   identity_name: com.stefanronnkvist.paid.grammarstudy
-  msix_version: 1.0.87.89
+  msix_version: 1.0.88.90
   logo_path: windows/runner/resources/app_icon.ico
   output_name: grammarstudy
   # Required by the Contact Us form and remote Submissions CSV fetch.

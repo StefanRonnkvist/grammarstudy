@@ -8,14 +8,19 @@ class HomeTabView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const TabBarView(
-      children: [
+    return TabBarView(
+      physics: const NeverScrollableScrollPhysics(),
+      children: const [
         GamesTab(),
         GrammarTab(),
         StructureTab(),
         SentenceTab(),
         HelpTab(),
         InformationTab(),
+        // Privacy is an action-only tab: tapping it opens the Privacy Policy
+        // web page (handled in HomeScreen's TabBar onTap), so the pane is a
+        // blank placeholder and the selected index is restored.
+        SizedBox.shrink(),
       ],
     );
   }

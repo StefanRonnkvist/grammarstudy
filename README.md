@@ -1,6 +1,6 @@
 # Grammar Study
 
-Current version: **1.0.86+88** (the `version` field of `pubspec.yaml`).
+Current version: **1.0.87+89** (the `version` field of `pubspec.yaml`).
 
 Grammar Study is a Flutter grammar reference and practice app. It combines 12 grammar categories with about 5,500 vocabulary values and a definition for each category, about 5,800 example sentences in both tagged and plain form, and three interactive games. Study content ships with the app, so reference and game features work without a continuous internet connection.
 
@@ -15,6 +15,7 @@ Grammar Study is a Flutter grammar reference and practice app. It combines 12 gr
 - **Sentence tab** - Search the same sentence collection without grammar tags.
 - **Help tab** - Read comprehensive guidance for navigation, game controls and scoring rules, category search, theme selection, diagnostics, database recovery, and offline use. Includes instant keyword search across all guide sections.
 - **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions fetches remote entries associated with this app and shows them as cards with App, Version, Series, Content, and Date Time.
+- **Privacy tab** - Tapping it opens the privacy policy page at `https://privacy.stefanronnkvist.com` in the device browser.
 
 - **Theme support** - System, light, and dark modes saved locally.
 - **Database diagnostics** - Inspect the schema version and loaded grammar, sentence, and definition counts and restore the bundled database.
@@ -155,7 +156,7 @@ Runtime/build assets currently used:
 - Grammar categories, definitions, examples, and game data are bundled with the app. Theme and selected grammar category preferences are stored locally; on web, persistence depends on browser storage.
 - Contact Us sends the name and email you enter, your question, and app diagnostics (package, version, build, artifact version, platform, layout, orientation, and UTC submission time) to the configured contact endpoint when you submit the form.
 - Submissions fetches `https://stefanronnkvist.com/submissions.csv` and filters its entries for the current package. The CSV is not bundled, so this view requires an internet connection. Contact Us posts to the configured `contact.php` endpoint and also requires internet; reference and game content do not.
-- Network requests are initiated only when using Contact Us or opening Submissions.
+- Network requests are initiated only when using Contact Us, opening Submissions, or tapping the Privacy tab to open `https://privacy.stefanronnkvist.com`.
 - No analytics or advertising dependencies are included.
 
 ## Developer
