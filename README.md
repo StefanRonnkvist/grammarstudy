@@ -1,6 +1,6 @@
 # Grammar Study
 
-Current version: **1.0.87+89** (the `version` field of `pubspec.yaml`).
+Current version: **1.0.89+91** (the `version` field of `pubspec.yaml`).
 
 Grammar Study is a Flutter grammar reference and practice app. It combines 12 grammar categories with about 5,500 vocabulary values and a definition for each category, about 5,800 example sentences in both tagged and plain form, and three interactive games. Study content ships with the app, so reference and game features work without a continuous internet connection.
 
@@ -15,7 +15,7 @@ Grammar Study is a Flutter grammar reference and practice app. It combines 12 gr
 - **Sentence tab** - Search the same sentence collection without grammar tags.
 - **Help tab** - Read comprehensive guidance for navigation, game controls and scoring rules, category search, theme selection, diagnostics, database recovery, and offline use. Includes instant keyword search across all guide sections.
 - **Information tab** - Contact Us sends questions, corrections, or suggestions; Submissions fetches remote entries associated with this app and shows them as cards with App, Version, Series, Content, and Date Time.
-- **Privacy tab** - Tapping it opens the privacy policy page at `https://privacy.stefanronnkvist.com` in the device browser.
+- **Privacy tab** - Displays the Privacy Policy inside the app as a dialog (no network request). It shows the programmer, package name, version, and date updated, and can be closed to return to the app or left open to keep reading.
 
 - **Theme support** - System, light, and dark modes saved locally.
 - **Database diagnostics** - Inspect the schema version and loaded grammar, sentence, and definition counts and restore the bundled database.
@@ -82,9 +82,11 @@ Code is organised into a small app shell, shared core utilities, a local data la
 lib/
   main.dart                 Entry point and startup gate
   app/                      Application shell, bootstrapping, theming, navigation (app.dart facade)
+    app_metadata.dart       Display name, developer, package name, version, build date
     bootstrap/              Database startup and failure recovery
     home/                   App bar, top tabs, and tab routing
     theme/                  Light and dark theme construction
+  widgets/                  Shared widgets (in-app Privacy Policy dialog)
   core/                     Shared, feature-agnostic helpers (core.dart facade)
     layout/                 Responsive breakpoints and text measurement
     search/                 Prefix-ranked filtering and sorting
@@ -121,6 +123,7 @@ flutter test
 | `test/features/games/drag/` | Sentence tokenizing, round building, drop matching |
 | `test/features/contact/` | Submissions CSV parsing, package filtering, contact form validation, URL rules, and remote-fetch widget behavior |
 | `test/app/home_screen_test.dart` | Tab routing, theme menu, database diagnostics, tab panes |
+| `test/app/privacy_policy_test.dart` | In-app Privacy Policy dialog sections and app metadata |
 
 Widget tests that render data-driven tabs use `test/helpers/test_database.dart`,
 which seeds a temporary Hive database from the bundled exports so tests never
@@ -156,7 +159,7 @@ Runtime/build assets currently used:
 - Grammar categories, definitions, examples, and game data are bundled with the app. Theme and selected grammar category preferences are stored locally; on web, persistence depends on browser storage.
 - Contact Us sends the name and email you enter, your question, and app diagnostics (package, version, build, artifact version, platform, layout, orientation, and UTC submission time) to the configured contact endpoint when you submit the form.
 - Submissions fetches `https://stefanronnkvist.com/submissions.csv` and filters its entries for the current package. The CSV is not bundled, so this view requires an internet connection. Contact Us posts to the configured `contact.php` endpoint and also requires internet; reference and game content do not.
-- Network requests are initiated only when using Contact Us, opening Submissions, or tapping the Privacy tab to open `https://privacy.stefanronnkvist.com`.
+- Network requests are initiated only when using Contact Us or opening Submissions. The Privacy tab displays the policy text in-app and makes no network request.
 - No analytics or advertising dependencies are included.
 
 ## Developer

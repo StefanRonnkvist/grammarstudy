@@ -28,7 +28,7 @@ class _HelpTabState extends State<HelpTab> {
       body:
           'Grammar Study organizes grammar learning into six primary areas: '
           'Games, Grammar, Structure, Sentence, Help, and Information, plus a '
-          'Privacy tab that opens the privacy policy page.\n\n'
+          'Privacy tab that displays the Privacy Policy inside the app.\n\n'
           'A proven study path is:\n'
           '1. Start in Grammar: select a category (such as Noun, Verb, Adjective, or Preposition), '
           'review its linguistic definition, and explore the list of vocabulary values.\n'
@@ -140,8 +140,8 @@ class _HelpTabState extends State<HelpTab> {
           'Grammar Study is engineered from the ground up as an offline-first learning tool. The complete grammar dictionary, '
           'category definitions, thousands of sentence examples, and all three interactive game engines are packaged directly '
           'into the application binary.\n\n'
-          'Internet access is used only when you submit the Contact Us form, open/retry Submissions, or tap the Privacy '
-          'tab, which opens privacy.stefanronnkvist.com in your browser. Contact Us sends '
+          'The Privacy tab displays the Privacy Policy text in-app (no network request). The dialog can be closed to return to the app or left open to keep reading.\n\n'
+          'Internet access is used only when you submit the Contact Us form or open/retry Submissions. Contact Us sends '
           'the name and email you enter, your question, and app diagnostics to the support server. No background requests, '
           'analytics, or advertising networks are used.',
     ),
