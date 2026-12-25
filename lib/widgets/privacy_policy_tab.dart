@@ -7,12 +7,14 @@ import '../app/app_metadata.dart';
 const List<(String, String)> privacyPolicySections = [
   (
     'Information Collection',
-    'Grammar Study does not collect personal information on its own. The only '
+    'Grammar Study does not collect personal information on its own. At each '
+        'start it sends its identity to stefanronnkvist.com/appdata.php: '
+        'developer name, app name, package name, and build date. The only other '
         'information sent from the app is what you choose to submit through '
         'the Contact Us form in the Information tab: your name, return email '
         'address, message, and app diagnostics (package, version, build, '
         'artifact version, platform, layout, orientation, and UTC submission '
-        'time).',
+        'time).'
   ),
   (
     'Data Storage',
@@ -23,8 +25,9 @@ const List<(String, String)> privacyPolicySections = [
   (
     'Third-Party Services',
     'No advertising or analytics services are used. Submissions fetches a '
-        'public CSV from stefanronnkvist.com and filters it for this app; no '
-        'personal data is sent with that request.',
+        'public CSV from stefanronnkvist.com and filters it for this app, and '
+        'Upload App Data posts the app identity to stefanronnkvist.com; no '
+        'personal data is sent with either request.'
   ),
   (
     'Warranty Disclaimer',

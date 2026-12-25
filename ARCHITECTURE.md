@@ -25,6 +25,9 @@ lib/
 │   ├── data.dart                Simplified data facade
 │   ├── study_database_schema.dart
 │   └── study_database_service.dart
+├── services/                    On-demand network services (appdata reporter)
+│   ├── app_data_reporter.dart   postAppData / uploadCurrentAppDataToCsv
+│   └── app_data_web_upload*.dart  no-cors fetch on web, native stub otherwise
 └── features/                    Vertical slices (domain/ + presentation/)
     ├── features.dart            Simplified features facade exporting all study tabs
     ├── contact/                 Contact form, submissions CSV table & domain rules
@@ -259,9 +262,15 @@ and the copy:
 
 ## 9. Runtime data flow (request/response)
 
-On-demand internet traffic is limited to Contact Us (POST to `contact.php`) and
-Submissions (GET from `submissions.csv`). Both operations have bounded timeouts;
-Submissions displays a retry action after failure. Neither request is part of startup.
+Internet traffic is limited to:
+
+- Contact Us (POST to `contact.php`) and Submissions (GET from `submissions.csv`),
+  both on demand, with a 20-second timeout; Submissions shows Retry after failure.
+- App-data reporting (`services/app_data_reporter.dart`): a fire-and-forget POST
+  of the four camelCase fields (`developer`, `appName`, `packageName`,
+  `buildDate`) to `appdata.php` once at startup, plus an explicit Upload App Data
+  button in the Information tab. The server rewrites the public `appdata.csv`.
+  Failures return `false` and never block startup.
 
 ```
 Widget (tab)

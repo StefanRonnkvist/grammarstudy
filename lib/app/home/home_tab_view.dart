@@ -18,7 +18,7 @@ class HomeTabView extends StatelessWidget {
         HelpTab(),
         InformationTab(),
         // Privacy is an action-only tab: tapping it opens the Privacy Policy
-        // web page (handled in HomeScreen's TabBar onTap), so the pane is a
+        // dialog (handled in HomeScreen's TabBar onTap), so the pane is a
         // blank placeholder and the selected index is restored.
         SizedBox.shrink(),
       ],

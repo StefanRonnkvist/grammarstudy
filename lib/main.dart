@@ -1,10 +1,18 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'services/app_data_reporter.dart';
 
 /// Starts Flutter with a bootstrap widget that prepares persistent study data.
+///
+/// The app also reports its identity (developer, app name, package name and
+/// build date) to the developer website once per launch. The report is
+/// fire-and-forget: it never blocks startup and failures are ignored.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(postAppData());
   runApp(const AppBootstrap());
 }
 

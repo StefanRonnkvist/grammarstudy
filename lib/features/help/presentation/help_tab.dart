@@ -109,8 +109,10 @@ class _HelpTabState extends State<HelpTab> {
           'available for another message. The request has a 20-second timeout.\n'
           '• Submissions: Fetches the latest remote CSV and shows entries whose App column matches this app, as cards '
           'with App, Version, Series, Content, and Date Time. If the request fails, check your connection and use Retry '
-          'to load it again.\n\n'
-          'Both features require an active internet connection; all reference and game features continue to work offline.',
+          'to load it again.\n'
+          '• Upload App Data: Sends this app\'s identity (developer, app name, package name, and build date) to the '
+          'developer website so the published app list stays current. A message under the button reports the result.\n\n'
+          'These features require an active internet connection; all reference and game features continue to work offline.',
     ),
     (
       title: 'Theme And Preferences',
@@ -141,9 +143,12 @@ class _HelpTabState extends State<HelpTab> {
           'category definitions, thousands of sentence examples, and all three interactive game engines are packaged directly '
           'into the application binary.\n\n'
           'The Privacy tab displays the Privacy Policy text in-app (no network request). The dialog can be closed to return to the app or left open to keep reading.\n\n'
-          'Internet access is used only when you submit the Contact Us form or open/retry Submissions. Contact Us sends '
-          'the name and email you enter, your question, and app diagnostics to the support server. No background requests, '
-          'analytics, or advertising networks are used.',
+          'At each start, the app posts its identity to stefanronnkvist.com/appdata.php: developer name, app name, package '
+          'name, and build date. That public list (appdata.csv) is rewritten only when the build date is newer, and the '
+          'report never blocks startup.\n\n'
+          'Internet access is also used when you submit the Contact Us form, open or retry Submissions, or tap Upload App '
+          'Data. Contact Us sends the name and email you enter, your question, and app diagnostics to the support server. '
+          'No user content, device ids, analytics, or advertising networks are used.'
     ),
     (
       title: 'Study Tips',

@@ -38,6 +38,8 @@ dependencies:
   http: ^1.2.0
   package_info_plus: ^10.2.0
   material_ui: ^1.11.1
+  # Only used by lib/services/app_data_web_upload_web.dart (no-cors upload on web).
+  web: ^1.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

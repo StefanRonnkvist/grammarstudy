@@ -22,21 +22,21 @@ const appPackageName = 'com.stefanronnkvist.paid.grammarstudy';
 /// it cannot drift from `pubspec.yaml`.
 const String appVersion = '1.0.90';
 
-/// The date this build was produced, as `Month D, YYYY`.
+/// The date this build was produced, as `YYYY-MM-DD`.
 ///
 /// It is read from the running binary rather than written into the source, so
 /// the effective date of the policy always matches the build that shipped it.
 /// A release pipeline can pin it with
 /// `--dart-define=BUILD_DATE=YYYY-MM-DD`, which wins over the device clock.
 ///
-/// Returns `YYYY-MM-DD`, the form the Privacy Policy tile prints.
+/// Returns `Month D, YYYY`, the form the Privacy Policy tile prints.
 String resolveBuildDate() {
   const stamped = String.fromEnvironment('BUILD_DATE');
-  if (stamped.isNotEmpty) return stamped;
-  final now = DateTime.now();
-  final month = now.month.toString().padLeft(2, '0');
-  final day = now.day.toString().padLeft(2, '0');
-  return '${now.year}-$month-$day';
+  if (stamped.isNotEmpty) {
+    final parsed = DateTime.tryParse(stamped);
+    if (parsed != null) return formatBuildDate(parsed);
+  }
+  return formatBuildDate(DateTime.now());
 }
 
 /// Formats [date] as `Month D, YYYY`, the form the policy prints.

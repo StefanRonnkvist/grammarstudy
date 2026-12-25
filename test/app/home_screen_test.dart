@@ -218,5 +218,28 @@ void main() {
       expect(find.text('Contact Us'), findsOneWidget);
       expect(find.text('Submissions'), findsOneWidget);
     });
+
+    testWidgets('Upload App Data reports success without networking', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(home: InformationTab(onUploadAppData: () async => true)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Submissions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Upload App Data'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('App data was uploaded to appdata.csv successfully.'),
+        findsOneWidget,
+      );
+    });
   });
 }

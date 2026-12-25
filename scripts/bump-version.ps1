@@ -58,9 +58,9 @@ Set-Content -Path $pubspecPath -Value ($lines -join [Environment]::NewLine)
 
 # Keep the Dart-side copy of the version in step with pubspec.yaml.
 $metadataPath = Join-Path $root 'lib/app/app_metadata.dart'
+$appVersionPattern = "(?m)^const\s+String\s+appVersion\s*=\s*'[^']*';"
 if (Test-Path $metadataPath) {
     $metadata = Get-Content -Path $metadataPath -Raw
-    $appVersionPattern = "(?m)^const\s+String\s+appVersion\s*=\s*'[^']*';"
     if ($metadata -notmatch $appVersionPattern) {
         throw "Could not find the appVersion constant in $metadataPath"
     }
@@ -70,6 +70,9 @@ if (Test-Path $metadataPath) {
         "const String appVersion = '$major.$minor.$newPatch';"
     )
     Set-Content -Path $metadataPath -Value $updatedMetadata -NoNewline
+}
+else {
+    throw "Could not find $metadataPath (create lib/app/app_metadata.dart with const String appVersion = '...';)"
 }
 
 $androidPropsPath = Join-Path $root 'android/local.properties'
