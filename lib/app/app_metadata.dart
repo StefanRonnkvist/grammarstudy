@@ -20,7 +20,7 @@ const appPackageName = 'com.stefanronnkvist.paid.grammarstudy';
 ///
 /// `scripts/bump-version.ps1` rewrites this constant on every version bump so
 /// it cannot drift from `pubspec.yaml`.
-const String appVersion = '1.0.94';
+const String appVersion = '1.0.95';
 
 /// The date this build was produced, as `YYYY-MM-DD`.
 ///
